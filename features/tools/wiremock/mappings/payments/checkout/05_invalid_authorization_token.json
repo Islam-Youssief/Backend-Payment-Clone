@@ -1,0 +1,43 @@
+{
+    "request": {
+        "urlPath": "/sl73izp6.api.sandbox.checkout.com/payments",
+        "method": "POST",
+        "headers": {
+            "Authorization": {
+                "equalTo": "Bearer invalid_secret_key"
+            }
+        },
+        "bodyPatterns": [
+            {
+                "matchesJsonPath": "$[?(@.cardNumber == '1111111111111111')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cvv == '123')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.amount == 1000)]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardHolder == 'John Doe Johnson')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardExpiryMonth == '12')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardExpiryYear == '27')]"
+            }
+        ]
+    },
+    "response": {
+        "status": 401,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "jsonBody": {
+            "status": "invalid_secret_key",
+            "amount": 1000,
+            "currency": "USD",
+            "message": "Unauthorized"
+        }
+    }
+}

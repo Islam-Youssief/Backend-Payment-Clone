@@ -1,0 +1,43 @@
+{
+    "request": {
+        "urlPath": "/sl73izp6.api.sandbox.checkout.com/payments",
+        "method": "POST",
+        "headers": {
+            "Authorization": {
+                "equalTo": "Bearer sk_test_123456"
+            }
+        },
+        "bodyPatterns": [
+            {
+            "matchesJsonPath": "$[?(@.cardHolder == 'John Doe Johnson')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardNumber == '1111111111111111')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.amount == 1000)]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardExpiryYear == '27')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardExpiryMonth == '12')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cvv == '1')]"
+            }
+        ]
+    },
+    "response": {
+        "status": 400,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "jsonBody": {
+            "status": "bad_request",
+            "amount": 1000,
+            "currency": "USD",
+            "message": "Payment failed: invalid cvv"
+        }
+    }
+}
