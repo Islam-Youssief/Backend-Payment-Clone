@@ -1,6 +1,7 @@
 import api.services.payment.checkout as checkout
 import api.services.payment.fawry as fawry
 import api.services.payment.mezza as mezza
+import api.services.payment.paymob as paymob
 import api.services.payment.paypal as paypal
 import api.services.payment.stripe as stripe
 
@@ -55,3 +56,12 @@ mezza_response = mezza_client.create_payment(data={
     "callback_url": "http://localhost/callback",
 })
 print(mezza_response.json())
+
+paymob_client = paymob.PaymobClient('lcl')
+paymob_response = paymob_client.create_payment(data={
+    "amount": 2000,
+    "currency": "EGP",
+    "payment_methods": [158],
+    "special_reference": "ORDER_123",
+})
+print(paymob_response.json())
