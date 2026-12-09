@@ -29,6 +29,6 @@ class PaymobPaymentDataValidator:
         if currency != PAYMOB_CURRENCY:
             raise exceptions.InvalidInputError("currency", currency)
 
-    def _validate_payment_methods(self, payment_method):
-        if not isinstance(payment_method, list) or not payment_method:
-            raise exceptions.InvalidInputError("payment_methods", payment_method)
+    def _validate_payment_methods(self, payment_methods):
+        if not isinstance(payment_methods, list) or not payment_methods:
+            raise exceptions.InvalidInputError("payment_methods", payment_methods)
