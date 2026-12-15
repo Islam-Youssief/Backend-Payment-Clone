@@ -5,7 +5,7 @@ from assertpy import assert_that
 
 import api.controllers.payments.vendor as vendor
 import api.core.exceptions as exceptions
-import api.services.payment.registry as registry
+import api.payment_providers.registry as registry
 
 
 class TestVendorPaymentController(unittest.TestCase):

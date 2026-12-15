@@ -6,8 +6,8 @@ from unittest.mock import patch
 from assertpy import assert_that
 
 import api.core.exceptions as exceptions
-import api.services.payment.mezza as mezza
-import api.services.payment.mezza_validator as mezza_validator
+import api.payment_providers.mezza as mezza
+import api.payment_providers.mezza_validator as mezza_validator
 import api.services.requests_service as requests_service
 import tests.doubles.requests as requests_doubles
 

@@ -1,9 +1,9 @@
-import api.services.payment.checkout as checkout
-import api.services.payment.fawry as fawry
-import api.services.payment.mezza as mezza
-import api.services.payment.paymob as paymob
-import api.services.payment.paypal as paypal
-import api.services.payment.stripe as stripe
+import api.payment_providers.checkout as checkout
+import api.payment_providers.fawry as fawry
+import api.payment_providers.mezza as mezza
+import api.payment_providers.paymob as paymob
+import api.payment_providers.paypal as paypal
+import api.payment_providers.stripe as stripe
 
 
 client = paypal.PayPalClient('lcl')

@@ -3,7 +3,7 @@ import logging
 
 import api.controllers.base as base
 import api.core.exceptions as exceptions
-import api.services.payment.registry as payment_registry
+import api.payment_providers.registry as payment_registry
 
 
 class VendorPaymentController:
