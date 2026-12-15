@@ -15,3 +15,7 @@ paths:
     $ref: 'schemas/stripe_payment.yaml#/paths/checkout'
   /api/checkout:
     $ref: 'schemas/checkout.yaml#/paths/checkout'
+  /api/meeza-payment:
+    $ref: 'schemas/meeza.yaml#/paths/mezza.create_payment'
+  /api/paymob-payment:
+    $ref: 'schemas/paymob.yaml#/paths/paymob.create_payment'
