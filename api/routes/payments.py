@@ -7,6 +7,7 @@ service clients in :mod:`api.services.payment`.
 import flask as fl
 
 import api.controllers.payments.paypal as paypal
+import api.controllers.payments.vendor as vendor
 import api.core.configurations as configurations
 
 
@@ -17,3 +18,12 @@ payments_api = fl.Blueprint('payments', __name__, url_prefix='/payments')
 def paypal_payment():
     return paypal.PayPalController(fl.request, configurations.AppConfig()).pay()
 
+
+@payments_api.route('/vendors', methods=['GET'])
+def list_vendors():
+    return vendor.VendorListController().list_vendors()
+
+
+@payments_api.route('/<vendor_name>', methods=['POST'])
+def vendor_payment(vendor_name):
+    return vendor.VendorPaymentController(fl.request, configurations.AppConfig(), vendor_name).pay()
