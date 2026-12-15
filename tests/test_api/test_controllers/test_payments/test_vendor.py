@@ -109,3 +109,15 @@ class FailedResponseDouble:
 
     def json(self):
         return {'error': 'boom'}
+
+
+class TestVendorListController(unittest.TestCase):
+    def test_returns_registered_vendor_names(self):
+        class RegistryNamesDouble:
+            def vendor_names(self):
+                return ['paymob', 'stripe']
+
+        response, status_code = vendor.VendorListController(RegistryNamesDouble()).list_vendors()
+
+        assert_that(status_code).is_equal_to(http.HTTPStatus.OK)
+        assert_that(response).is_equal_to({'vendors': ['paymob', 'stripe']})

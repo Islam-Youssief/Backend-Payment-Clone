@@ -37,3 +37,11 @@ class VendorPaymentController:
     def _as_error_response(self, error, status):
         logging.error(f'Creating error response: {error} {status}')
         return base.CoreErrorSerializer(error, status).serialize(self._flask_request.path), status
+
+
+class VendorListController:
+    def __init__(self, registry=None):
+        self._registry = registry or payment_registry
+
+    def list_vendors(self):
+        return {'vendors': self._registry.vendor_names()}, http.HTTPStatus.OK
