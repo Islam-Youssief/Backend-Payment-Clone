@@ -3,8 +3,8 @@ from http import HTTPStatus
 
 import requests
 
-from webhooks.config import WebhookConfig
-from webhooks.payload import WebhookPayload
+from api.notifications.config import WebhookConfig
+from api.notifications.payload import WebhookPayload
 
 TIMEOUT_SECONDS = 10
 EVENT_NAME = "Testing webhook"
