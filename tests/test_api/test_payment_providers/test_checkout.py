@@ -8,7 +8,7 @@ import api.payment_providers.checkout as checkout
 import tests.doubles.requests as requests_doubles
 import api.core.exceptions as exception
 
-import api.core.configurations as configuration
+import api.core.config as configuration
 
 
 class TestCheckoutClient(unittest.TestCase):

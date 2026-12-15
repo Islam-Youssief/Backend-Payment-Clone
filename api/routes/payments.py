@@ -8,7 +8,7 @@ import flask as fl
 
 import api.controllers.payments.paypal as paypal
 import api.controllers.payments.vendor as vendor
-import api.core.configurations as configurations
+import api.core.config as configurations
 
 
 payments_api = fl.Blueprint('payments', __name__, url_prefix='/payments')
