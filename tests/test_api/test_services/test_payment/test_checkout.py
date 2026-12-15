@@ -28,7 +28,7 @@ class TestCheckoutClient(unittest.TestCase):
         self.request_sender.assert_that_request_is_called_with(
             method='POST',
             url=f'{configuration.PaymentsConfig().checkout_prefix_code}.{checkout.CHECKOUT_PAYMENT_URL}',
-            data=self._get_dummy_card(),
+            json=self._get_dummy_card(),
             headers={
                 'Authorization': f"Bearer {configuration.PaymentsConfig().checkout_secret_key}",
                 'Content-Type': 'application/json'
