@@ -1,7 +1,7 @@
 import pytest
 
 import api.core.exceptions as exceptions
-import api.services.payment.registry as registry
+import api.payment_providers.registry as registry
 
 
 @pytest.mark.parametrize('name', ['paypal', 'stripe', 'fawry', 'checkout', 'meeza', 'paymob'])

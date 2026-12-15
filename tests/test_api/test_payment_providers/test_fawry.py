@@ -3,7 +3,7 @@ import hashlib
 import unittest
 from assertpy import assert_that
 
-import api.services.payment.fawry as fawry
+import api.payment_providers.fawry as fawry
 import api.core.exceptions as exceptions
 import tests.doubles.requests as requests_doubles
 import api.services.requests_service as requests_service

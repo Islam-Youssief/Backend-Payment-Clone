@@ -5,8 +5,8 @@ from unittest.mock import patch
 from assertpy import assert_that
 
 import api.core.exceptions as exceptions
-import api.services.payment.paymob as paymob
-import api.services.payment.paymob_validator as paymob_validator
+import api.payment_providers.paymob as paymob
+import api.payment_providers.paymob_validator as paymob_validator
 import api.services.requests_service as requests_service
 import tests.doubles.requests as requests_doubles
 

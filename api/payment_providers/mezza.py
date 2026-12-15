@@ -1,5 +1,5 @@
 import api.services.requests_service as requests_service
-import api.services.payment.mezza_validator as validators
+import api.payment_providers.mezza_validator as validators
 import api.core.configurations as configurations
 import time
 import hashlib

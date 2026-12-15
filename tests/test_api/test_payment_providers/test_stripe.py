@@ -4,7 +4,7 @@ import os
 from assertpy import assert_that
 
 import api.services.requests_service as requests_service
-import api.services.payment.stripe as stripe
+import api.payment_providers.stripe as stripe
 import tests.doubles.requests as requests_doubles
 
 

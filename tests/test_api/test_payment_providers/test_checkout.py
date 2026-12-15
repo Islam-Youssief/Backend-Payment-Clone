@@ -3,7 +3,7 @@ import os
 from assertpy import assert_that
 
 import api.services.requests_service as requests_service
-import api.services.payment.checkout as checkout
+import api.payment_providers.checkout as checkout
 
 import tests.doubles.requests as requests_doubles
 import api.core.exceptions as exception

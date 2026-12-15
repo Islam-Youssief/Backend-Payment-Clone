@@ -1,7 +1,7 @@
 """
 This module defines the payment routes for the API. Routes are grouped under a
 Flask blueprint mounted at ``/api`` and delegate the actual work to the payment
-service clients in :mod:`api.services.payment`.
+service clients in :mod:`api.payment_providers`.
 """
 
 import flask as fl

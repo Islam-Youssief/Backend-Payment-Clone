@@ -1,6 +1,6 @@
 import api.core.configurations as configurations
 import api.services.requests_service as requests_service
-import api.services.payment.paymob_validator as validators
+import api.payment_providers.paymob_validator as validators
 
 PAYMOB_PAYMENT_URL = "accept.paymob.com/v1/intention/"
 
