@@ -7,8 +7,8 @@ from webhooks.config import WebhookConfig
 from webhooks.payload import WebhookPayload
 
 TIMEOUT_SECONDS = 10
-EVENT_NAME = "payment.succeeded"
-SENT_BY = "Abdelrahman Mohamed"
+EVENT_NAME = "Testing webhook"
+SENT_BY = "Testing webhook sender"
 
 
 class WebhookDeliveryError(Exception):
@@ -24,6 +24,7 @@ class WebhookSender:
         self._requester = requester or requests
 
     def send(self, payload: WebhookPayload) -> None:
+        self._config.validate_required_fields()
         response = self._requester.request(
             "POST",
             self._config.webhook_url,
