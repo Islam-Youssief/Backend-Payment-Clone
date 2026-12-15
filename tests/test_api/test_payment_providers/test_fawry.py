@@ -1,4 +1,4 @@
-from api.core import configurations
+from api.core import config
 import hashlib
 import unittest
 from assertpy import assert_that
@@ -123,7 +123,7 @@ class TestFawrySignatureBuilder(unittest.TestCase):
             'cvv': '123',
             'paymentMethod': 'CARD'
         }
-        expected_string = str(configurations.PaymentsConfig.fawry_merchant_code) + data['merchantRefNum'] + data['customerProfileId'] + data['paymentMethod'] + data['amount'] + data['cardNumber'] + data['cardExpiryYear'] + data['cardExpiryMonth'] + data['cvv'] + str(configurations.PaymentsConfig.fawry_security_key)
+        expected_string = str(config.PaymentsConfig.fawry_merchant_code) + data['merchantRefNum'] + data['customerProfileId'] + data['paymentMethod'] + data['amount'] + data['cardNumber'] + data['cardExpiryYear'] + data['cardExpiryMonth'] + data['cvv'] + str(config.PaymentsConfig.fawry_security_key)
         expected_signature = hashlib.sha256(expected_string.encode('utf-8')).hexdigest()
         assert_that(self.builder.build_signature(data)).is_equal_to(expected_signature)
 

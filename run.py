@@ -9,7 +9,7 @@ import os
 import dotenv
 
 import api.app as app
-import api.core.configurations as config
+import api.core.config as config
 
 dotenv.load_dotenv()
 log_level = os.getenv('LOG_LEVEL', 'INFO')

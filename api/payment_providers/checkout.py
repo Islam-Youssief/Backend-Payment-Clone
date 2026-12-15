@@ -1,7 +1,7 @@
 import os
 import json
 
-import api.core.configurations as configuration
+import api.core.config as configuration
 import api.services.requests_service as requests_service
 import api.core.exceptions as exception
 

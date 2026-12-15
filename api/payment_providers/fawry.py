@@ -1,6 +1,6 @@
 import hashlib
 
-import api.core.configurations as configurations
+import api.core.config as configurations
 import api.core.exceptions as exceptions
 import api.services.requests_service as requests_service
 
