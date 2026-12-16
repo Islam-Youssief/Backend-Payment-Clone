@@ -15,3 +15,5 @@ paths:
     $ref: 'schemas/payments.yaml#/paths/pay'
   /api/payments/providers:
     $ref: 'schemas/payments.yaml#/paths/providers'
+  /api/payments/summary:
+    $ref: 'schemas/payments.yaml#/paths/summary'
