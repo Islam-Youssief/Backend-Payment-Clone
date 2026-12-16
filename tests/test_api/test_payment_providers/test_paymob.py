@@ -11,6 +11,22 @@ import api.services.requests_service as requests_service
 import tests.doubles.requests as requests_doubles
 
 
+class TestPaymobPayload(unittest.TestCase):
+
+    def test_maps_unified_request_to_paymob_intention(self):
+        payload = paymob.to_payload({"provider": "paymob", "amount": 20.5, "currency": "EGP"}, 'ref-1')
+        assert_that(payload).is_equal_to({
+            "amount": 2050,
+            "currency": "EGP",
+            "payment_methods": [158],
+            "special_reference": "ref-1",
+        })
+
+    def test_the_payload_is_accepted_by_the_paymob_validator(self):
+        payload = paymob.to_payload({"amount": 2000, "currency": "EGP"}, 'ref-1')
+        paymob_validator.PaymobPaymentDataValidator().validate(payload)
+
+
 class TestPaymobPaymentClient(unittest.TestCase):
     def setUp(self):
         self.request_sender = requests_doubles.RequestSenderDouble(json={"message": "success"})
