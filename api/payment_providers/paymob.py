@@ -1,8 +1,19 @@
 import api.core.config as configurations
 import api.services.requests_service as requests_service
+import api.core.money as money
 import api.payment_providers.paymob_validator as validators
 
 PAYMOB_PAYMENT_URL = "accept.paymob.com/v1/intention/"
+PAYMOB_CARD_PAYMENT_METHOD_ID = 158
+
+
+def to_payload(data, reference):
+    return {
+        "amount": money.to_minor_units(data["amount"]),
+        "currency": data["currency"],
+        "payment_methods": [PAYMOB_CARD_PAYMENT_METHOD_ID],
+        "special_reference": reference,
+    }
 
 
 class PaymobClient:
