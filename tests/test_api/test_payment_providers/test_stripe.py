@@ -21,6 +21,8 @@ class TestStripeClient(unittest.TestCase):
 
     def test_create_payment_intents_calls_stripe_correctly(self):
         data = {
+            "provider": "stripe",
+            "currency": "USD",
             "cardHolder": "TESTER TESTING PAYMENT",
             "amount": 100,
             "cardNumber":"4242424242424242",

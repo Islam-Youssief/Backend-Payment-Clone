@@ -18,6 +18,8 @@ Feature: PayPal Payment API
         And a request json payload
             """
             {
+                "provider": "paypal",
+                "currency": "USD",
                 "cardHolder": "${VALID_CARD_HOLDER}",
                 "cardNumber": "${VALID_CARD_NUMBER}",
                 "amount": 100,

@@ -12,7 +12,7 @@ class PayPalController:
     def __init__(self, flask_request, config, validator=None, handler=None):
         self._flask_request = flask_request
         self._config = config
-        self._validator = validator or validators.UserPaymentDataValidator()
+        self._validator = validator or validators.PaymentRequestValidator()
         self._handler = handler or _PayPalHandler(self._config)
 
     @property

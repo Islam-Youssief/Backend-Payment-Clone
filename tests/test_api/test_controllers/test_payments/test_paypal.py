@@ -27,7 +27,7 @@ class TestPayPalController(unittest.TestCase):
         self.env = 'lcl'
         controller = paypal.PayPalController(self, self)
         assert_that(controller._body).is_equal_to(self.json)
-        assert_that(controller._validator).is_instance_of(paypal.validators.UserPaymentDataValidator)
+        assert_that(controller._validator).is_instance_of(paypal.validators.PaymentRequestValidator)
         assert_that(controller._handler).is_instance_of(paypal._PayPalHandler)
     
     def test_controller_catch_required_input_error(self):

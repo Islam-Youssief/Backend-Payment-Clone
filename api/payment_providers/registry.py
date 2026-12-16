@@ -24,7 +24,7 @@ class VendorEntry:
 
 # Only PayPal needs a validator here; the other clients validate inside their own method.
 _VENDORS = {
-    'paypal': VendorEntry(paypal.PayPalClient, 'pay_with_visa', validators.UserPaymentDataValidator()),
+    'paypal': VendorEntry(paypal.PayPalClient, 'pay_with_visa', validators.PaymentRequestValidator()),
     'stripe': VendorEntry(stripe.StripeClient, 'create_payment_intent'),
     'fawry': VendorEntry(fawry.FawryClient, 'pay_with_visa'),
     'checkout': VendorEntry(checkout.CheckoutClient, 'pay_with_card'),
