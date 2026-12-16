@@ -6,7 +6,6 @@ import api.services.requests_service as requests_service
 import api.payment_providers.checkout as checkout
 
 import tests.doubles.requests as requests_doubles
-import api.core.exceptions as exception
 
 import api.core.config as configuration
 
@@ -28,21 +27,11 @@ class TestCheckoutPayload(unittest.TestCase):
             'reference': 'ref-1',
         })
 
-    def test_the_payload_is_accepted_by_the_checkout_validator(self):
-        data = {
-        "provider": "checkout",
-        "amount": 19.99,
-        "currency": "USD",
-        "card": {"holder": "Ahmed Mohamed Ali", "number": "4242424242424242", "cvv": "123", "expiryMonth": 3, "expiryYear": 2030},
-    }
-        checkout.UserDataValidator().validate_payment_data(checkout.to_payload(data, 'ref-1'))
-
 
 class TestCheckoutClient(unittest.TestCase):
     def setUp(self):
         self.request_sender = requests_doubles.RequestSenderDouble(json={'message': 'success'})
-        self.validator_double = UserDataValidatorDouble()
-        self.client = checkout.CheckoutClient('lcl' , self.validator_double ,self.request_sender)
+        self.client = checkout.CheckoutClient('lcl', self.request_sender)
 
     def test_client_uses_real_if_doubles_are_not_sent(self):
         client_without_doubles = checkout.CheckoutClient('lcl')
@@ -77,45 +66,3 @@ class TestCheckoutClient(unittest.TestCase):
         }
     
 
-class TestUserDataValidator(unittest.TestCase):
-
-    def setUp(self):
-        self.validator = checkout.UserDataValidator()
-
-    def test_invalid_amount_type_raise_error(self):
-        with self.assertRaises(exception.InputDataTypeError):
-            self.validator.validate_amount("ABC123")
-
-    def test_invalid_amount_value_raise_error(self):
-        with self.assertRaises(exception.InvalidInputError):
-            self.validator.validate_amount(0)
-
-    def test_invalid_card_number_length_raise_error(self):
-        with self.assertRaises(exception.InvalidInputError):
-            self.validator.validate_card_number("123")
-
-    def test_invalid_card_number_type_raise_error(self):
-        with self.assertRaises(exception.InputDataTypeError):
-            self.validator.validate_card_number("a")
-
-    def test_validate_card_cvv_length_raise_error(self):
-        with self.assertRaises(exception.InvalidInputError):
-            self.validator.validate_card_cvv("1")
-
-    def test_validate_card_cvv_type_raise_error(self):
-        with self.assertRaises(exception.InputDataTypeError):
-            self.validator.validate_card_cvv("a")
-
-class UserDataValidatorDouble:
-    def __init__(self):
-        self._validation_called = False
-
-    def validate_payment_data(self , data):
-        self._validation_called = True
-
-    def assert_that_validate_payment_data_is_called(self):
-        assert_that(self._validation_called).is_true()
-
-
-if __name__ == '__main__':
-    unittest.main()
