@@ -24,7 +24,7 @@ class TestPaymentRequestValidator(ValidatorAssertions, unittest.TestCase):
 
     def setUp(self):
         self.validator = validators.PaymentRequestValidator()
-        self.data = {"provider": "paymob", "amount": 100, "currency": "EGP"}
+        self.data = {"amount": 100, "currency": "EGP"}
 
     def test_valid_data_without_card_is_accepted(self):
         assert_that(self.validator.validate(self.data)).is_true()
@@ -34,16 +34,37 @@ class TestPaymentRequestValidator(ValidatorAssertions, unittest.TestCase):
         assert_that(self.validator.validate(self.data)).is_true()
 
     def test_each_core_field_is_required(self):
-        for field in ('provider', 'amount', 'currency'):
+        for field in ('amount', 'currency'):
             with self.subTest(field=field):
                 data = {key: value for key, value in self.data.items() if key != field}
                 with self.assertRaises(exceptions.RequiredInputError) as exc:
                     self.validator.validate(data)
                 assert_that(exc.exception.message).is_equal_to(f"Input <{field}> is required")
 
-    def test_unknown_provider_is_not_checked_here(self):
+    def test_provider_is_not_validated_here(self):
         self.when_changed('provider', 'venmo')
         assert_that(self.validator.validate(self.data)).is_true()
+
+    def test_currency_outside_the_supported_set_is_invalid(self):
+        validator = validators.PaymentRequestValidator(supported_currencies=frozenset({'EGP'}))
+        self.when_changed('currency', 'USD')
+        with self.assertRaises(exceptions.InvalidInputError) as exc:
+            validator.validate(self.data)
+        assert_that(exc.exception.message).is_equal_to("Currency must be one of ['EGP'] for this provider")
+        assert_that(exc.exception.name).is_equal_to('currency')
+
+    def test_currency_inside_the_supported_set_is_valid(self):
+        validator = validators.PaymentRequestValidator(supported_currencies=frozenset({'EGP'}))
+        assert_that(validator.validate(self.data)).is_true()
+
+    def test_customer_name_is_optional(self):
+        assert_that(self.validator.validate({**self.data, 'customerName': 'Jane Doe'})).is_true()
+
+    def test_blank_or_non_string_customer_name_is_invalid(self):
+        for name in ('', '   ', None, 5):
+            with self.subTest(name=name):
+                self.when_changed('customerName', name)
+                self.expect_error_raised_with(exceptions.InvalidInputError, "Customer name must be a non-empty string", 'customerName')
 
     def test_float_amount_is_valid(self):
         self.when_changed('amount', 50.75)
@@ -67,7 +88,6 @@ class TestPaymentRequestValidatorWithCard(ValidatorAssertions, unittest.TestCase
     def setUp(self):
         self.validator = validators.PaymentRequestValidator(requires_card=True)
         self.data = {
-            "provider": "paypal",
             "amount": 100,
             "currency": "USD",
             "card": {
