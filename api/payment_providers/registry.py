@@ -7,7 +7,7 @@ import api.payment_providers.mezza as mezza
 import api.payment_providers.paymob as paymob
 import api.payment_providers.paypal as paypal
 import api.payment_providers.stripe as stripe
-import api.payment_providers.validators as validators
+import api.core.validation as validators
 
 
 class _NoValidation:
