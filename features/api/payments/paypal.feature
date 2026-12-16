@@ -19,13 +19,15 @@ Feature: PayPal Payment API
             """
             {
                 "provider": "paypal",
-                "currency": "USD",
-                "cardHolder": "${VALID_CARD_HOLDER}",
-                "cardNumber": "${VALID_CARD_NUMBER}",
                 "amount": 100,
-                "cardExpiryYear": "25",
-                "cardExpiryMonth": "12",
-                "cvv": "123"
+                "currency": "USD",
+                "card": {
+                    "holder": "${VALID_CARD_HOLDER}",
+                    "number": "${VALID_CARD_NUMBER}",
+                    "cvv": "123",
+                    "expiryMonth": 12,
+                    "expiryYear": 2030
+                }
             }
             """
         When the request sends POST
