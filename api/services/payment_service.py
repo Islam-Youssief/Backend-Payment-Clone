@@ -58,12 +58,12 @@ class PaymentService:
         payload = entry.to_payload(body, reference)
         self._repository.add(self._new_pending_payment(body, provider, reference))
         try:
-            response = self._call_provider(provider, entry, payload)
+            provider_response = self._call_provider(provider, entry, payload)
         except (exceptions.ResponseError, exceptions.ProviderUnavailableError):
             self._repository.set_status(reference, models.PaymentStatus.FAILED)
             raise
         self._repository.set_status(reference, models.PaymentStatus.ACCEPTED)
-        return PaymentResult(provider, reference, response.json())
+        return PaymentResult(provider, reference, provider_response)
 
     def _new_pending_payment(self, body, provider, reference):
         return models.Payment(
@@ -82,10 +82,10 @@ class PaymentService:
             raise exceptions.RequiredInputError('provider')
         return body['provider']
 
-    def _call_provider(self, provider, entry, payload):
+    def _call_provider(self, provider, entry, payload) -> dict:
         client = entry.client_class(self._config.env)
         try:
-            return getattr(client, entry.method_name)(payload)
+            return getattr(client, entry.method_name)(payload).json()
         except requests.RequestException as exc:
             raise exceptions.ProviderUnavailableError(provider) from exc
 
