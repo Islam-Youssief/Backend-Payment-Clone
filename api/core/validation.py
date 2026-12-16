@@ -4,16 +4,18 @@ import api.core.exceptions as exceptions
 
 
 class PaymentRequestValidator:
-    REQUIRED_FIELDS = ('provider', 'amount', 'currency')
+    REQUIRED_FIELDS = ('amount', 'currency')
     REQUIRED_CARD_FIELDS = ('holder', 'number', 'cvv', 'expiryMonth', 'expiryYear')
 
-    def __init__(self, requires_card: bool = False):
+    def __init__(self, requires_card: bool = False, supported_currencies: frozenset[str] | None = None):
         self._requires_card = requires_card
+        self._supported_currencies = supported_currencies
 
     def validate(self, data):
         self._validate_required_fields(data, self.REQUIRED_FIELDS)
         self._validate_amount(data['amount'])
         self._validate_currency(data['currency'])
+        self._validate_customer_name(data)
         if self._requires_card:
             self._validate_card(data)
         return True
@@ -39,6 +41,14 @@ class PaymentRequestValidator:
     def _validate_currency(self, currency):
         if not isinstance(currency, str) or not re.fullmatch(r'[A-Z]{3}', currency):
             raise exceptions.InvalidInputError(pname='currency', invalid_value=currency, message='Currency must be 3 uppercase letters')
+        if self._supported_currencies is not None and currency not in self._supported_currencies:
+            message = f'Currency must be one of {sorted(self._supported_currencies)} for this provider'
+            raise exceptions.InvalidInputError(pname='currency', invalid_value=currency, message=message)
+
+    def _validate_customer_name(self, data):
+        name = data.get('customerName')
+        if 'customerName' in data and (not isinstance(name, str) or not name.strip()):
+            raise exceptions.InvalidInputError(pname='customerName', invalid_value=name, message='Customer name must be a non-empty string')
 
     def _validate_having_many_names(self, card_holder):
         if not isinstance(card_holder, str) or len(card_holder.split()) < 3:
