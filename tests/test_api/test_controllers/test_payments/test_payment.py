@@ -69,15 +69,14 @@ class TestPaymentController(unittest.TestCase):
 
 
 class TestProviderListController(unittest.TestCase):
-    def test_returns_registered_provider_names(self):
-        class RegistryNamesDouble:
-            def provider_names(self):
-                return ['paymob', 'stripe']
-
-        response, status_code = payment.ProviderListController(RegistryNamesDouble()).list_providers()
+    def test_describes_each_registered_provider(self):
+        response, status_code = payment.ProviderListController(ProvidersRegistryDouble()).list_providers()
 
         assert_that(status_code).is_equal_to(http.HTTPStatus.OK)
-        assert_that(response).is_equal_to({'providers': ['paymob', 'stripe']})
+        assert_that(response).is_equal_to({'providers': [
+            {'name': 'paymob', 'requiresCard': False, 'supportedCurrencies': ['EGP', 'USD']},
+            {'name': 'stripe', 'requiresCard': True, 'supportedCurrencies': None},
+        ]})
 
     def test_default_registry_is_real(self):
         assert_that(payment.ProviderListController()._registry).is_equal_to(registry)
@@ -104,6 +103,14 @@ class TestPaymentSummaryController(unittest.TestCase):
     def test_default_service_is_real(self):
         controller = payment.PaymentSummaryController(None)
         assert_that(controller._service).is_instance_of(payment_service.PaymentService)
+
+
+class ProvidersRegistryDouble:
+    def all_providers(self):
+        return {
+            'paymob': registry.ProviderEntry(None, 'create_payment', None, False, frozenset({'USD', 'EGP'})),
+            'stripe': registry.ProviderEntry(None, 'create_payment_intent', None, True),
+        }
 
 
 class SummaryServiceDouble:

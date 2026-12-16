@@ -37,5 +37,5 @@ def get_provider(name):
     return _PROVIDERS[name]
 
 
-def provider_names():
-    return list(_PROVIDERS)
+def all_providers() -> dict[str, ProviderEntry]:
+    return dict(_PROVIDERS)

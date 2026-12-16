@@ -145,7 +145,7 @@ paths:
       summary: List the payment providers
       responses:
         200:
-          description: The names accepted in the `provider` field
+          description: The providers accepted in the `provider` field and what each one needs
           content:
             application/json:
               schema:
@@ -297,4 +297,22 @@ components:
         providers:
           type: array
           items:
-            type: string
+            type: object
+            required:
+              - name
+              - requiresCard
+              - supportedCurrencies
+            properties:
+              name:
+                type: string
+                example: paymob
+              requiresCard:
+                type: boolean
+                description: Whether the request must include the `card` object
+              supportedCurrencies:
+                type: array
+                nullable: true
+                description: The accepted currencies, or null when any currency is accepted
+                items:
+                  type: string
+                example: [EGP]

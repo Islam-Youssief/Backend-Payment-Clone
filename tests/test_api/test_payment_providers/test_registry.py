@@ -18,8 +18,8 @@ def test_every_provider_has_a_payload_mapper(name):
     assert callable(registry.get_provider(name).to_payload)
 
 
-def test_provider_names_lists_all_providers():
-    assert set(registry.provider_names()) == set(PROVIDERS)
+def test_all_providers_lists_every_provider_in_order():
+    assert list(registry.all_providers()) == PROVIDERS
 
 
 def test_unknown_provider_raises():
