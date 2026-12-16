@@ -60,6 +60,10 @@ class TestPaymentRequestValidator(ValidatorAssertions, unittest.TestCase):
     def test_customer_name_is_optional(self):
         assert_that(self.validator.validate({**self.data, 'customerName': 'Jane Doe'})).is_true()
 
+    def test_too_long_customer_name_is_invalid(self):
+        self.when_changed('customerName', 'a' * 121)
+        self.expect_error_raised_with(exceptions.InvalidInputError, "Customer name must be at most 120 characters", 'customerName')
+
     def test_blank_or_non_string_customer_name_is_invalid(self):
         for name in ('', '   ', None, 5):
             with self.subTest(name=name):

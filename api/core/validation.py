@@ -3,6 +3,9 @@ import re
 import api.core.exceptions as exceptions
 
 
+CUSTOMER_NAME_MAX_LENGTH = 120
+
+
 class PaymentRequestValidator:
     REQUIRED_FIELDS = ('amount', 'currency')
     REQUIRED_CARD_FIELDS = ('holder', 'number', 'cvv', 'expiryMonth', 'expiryYear')
@@ -49,6 +52,9 @@ class PaymentRequestValidator:
         name = data.get('customerName')
         if 'customerName' in data and (not isinstance(name, str) or not name.strip()):
             raise exceptions.InvalidInputError(pname='customerName', invalid_value=name, message='Customer name must be a non-empty string')
+        elif 'customerName' in data and len(name) > CUSTOMER_NAME_MAX_LENGTH:
+            message = f'Customer name must be at most {CUSTOMER_NAME_MAX_LENGTH} characters'
+            raise exceptions.InvalidInputError(pname='customerName', invalid_value=name, message=message)
 
     def _validate_having_many_names(self, card_holder):
         if not isinstance(card_holder, str) or len(card_holder.split()) < 3:
