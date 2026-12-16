@@ -16,28 +16,28 @@ class _NoValidation:
 
 
 @dataclasses.dataclass(frozen=True)
-class VendorEntry:
+class ProviderEntry:
     client_class: type
     method_name: str
     validator: object = dataclasses.field(default_factory=_NoValidation)
 
 
 # Only PayPal needs a validator here; the other clients validate inside their own method.
-_VENDORS = {
-    'paypal': VendorEntry(paypal.PayPalClient, 'pay_with_visa', validators.PaymentRequestValidator(requires_card=True)),
-    'stripe': VendorEntry(stripe.StripeClient, 'create_payment_intent'),
-    'fawry': VendorEntry(fawry.FawryClient, 'pay_with_visa'),
-    'checkout': VendorEntry(checkout.CheckoutClient, 'pay_with_card'),
-    'meeza': VendorEntry(mezza.MezzaClient, 'create_payment'),
-    'paymob': VendorEntry(paymob.PaymobClient, 'create_payment'),
+_PROVIDERS = {
+    'paypal': ProviderEntry(paypal.PayPalClient, 'pay_with_visa', validators.PaymentRequestValidator(requires_card=True)),
+    'stripe': ProviderEntry(stripe.StripeClient, 'create_payment_intent'),
+    'fawry': ProviderEntry(fawry.FawryClient, 'pay_with_visa'),
+    'checkout': ProviderEntry(checkout.CheckoutClient, 'pay_with_card'),
+    'meeza': ProviderEntry(mezza.MezzaClient, 'create_payment'),
+    'paymob': ProviderEntry(paymob.PaymobClient, 'create_payment'),
 }
 
 
-def get_vendor(name):
-    if name not in _VENDORS:
-        raise exceptions.UnknownVendorError(name)
-    return _VENDORS[name]
+def get_provider(name):
+    if name not in _PROVIDERS:
+        raise exceptions.UnknownProviderError(name)
+    return _PROVIDERS[name]
 
 
-def vendor_names():
-    return list(_VENDORS)
+def provider_names():
+    return list(_PROVIDERS)

@@ -16,7 +16,7 @@ class TestVendorPaymentController(unittest.TestCase):
         self.validator = ValidatorDouble()
         ClientDouble.created_with = None
         ClientDouble.received_data = None
-        self.entry = registry.VendorEntry(ClientDouble, 'create_payment', self.validator)
+        self.entry = registry.ProviderEntry(ClientDouble, 'create_payment', self.validator)
         self.registry = RegistryDouble(self.entry)
 
     def _controller(self, vendor_name='paymob'):
@@ -32,12 +32,12 @@ class TestVendorPaymentController(unittest.TestCase):
         assert_that(ClientDouble.received_data).is_equal_to(self.json)
 
     def test_unknown_vendor_returns_not_found(self):
-        self.registry.error = exceptions.UnknownVendorError('venmo')
+        self.registry.error = exceptions.UnknownProviderError('venmo')
 
         response, status_code = self._controller('venmo').pay()
 
         assert_that(status_code).is_equal_to(http.HTTPStatus.NOT_FOUND)
-        assert_that(response.get('message')).is_equal_to('Unknown payment vendor <venmo>')
+        assert_that(response.get('message')).is_equal_to('Unknown payment provider <venmo>')
 
     def test_required_input_error_returns_bad_request(self):
         self.validator.error = exceptions.RequiredInputError('amount')
@@ -68,7 +68,7 @@ class RegistryDouble:
         self._entry = entry
         self.error = None
 
-    def get_vendor(self, name):
+    def get_provider(self, name):
         if self.error:
             raise self.error
         return self._entry
@@ -111,13 +111,13 @@ class FailedResponseDouble:
         return {'error': 'boom'}
 
 
-class TestVendorListController(unittest.TestCase):
-    def test_returns_registered_vendor_names(self):
+class TestProviderListController(unittest.TestCase):
+    def test_returns_registered_provider_names(self):
         class RegistryNamesDouble:
-            def vendor_names(self):
+            def provider_names(self):
                 return ['paymob', 'stripe']
 
-        response, status_code = vendor.VendorListController(RegistryNamesDouble()).list_vendors()
+        response, status_code = vendor.ProviderListController(RegistryNamesDouble()).list_providers()
 
         assert_that(status_code).is_equal_to(http.HTTPStatus.OK)
-        assert_that(response).is_equal_to({'vendors': ['paymob', 'stripe']})
+        assert_that(response).is_equal_to({'providers': ['paymob', 'stripe']})

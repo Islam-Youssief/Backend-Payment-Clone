@@ -19,12 +19,12 @@ class VendorPaymentController:
 
     def pay(self):
         try:
-            entry = self._registry.get_vendor(self._vendor)
+            entry = self._registry.get_provider(self._vendor)
             entry.validator.validate(self._body)
             client = entry.client_class(self._config.env)
             response = getattr(client, entry.method_name)(self._body)
             return self._serialize(response), http.HTTPStatus.CREATED
-        except exceptions.UnknownVendorError as exc:
+        except exceptions.UnknownProviderError as exc:
             return self._as_error_response(exc, http.HTTPStatus.NOT_FOUND)
         except (exceptions.RequiredInputError, exceptions.InvalidInputError) as exc:
             return self._as_error_response(exc, http.HTTPStatus.BAD_REQUEST)
@@ -39,9 +39,9 @@ class VendorPaymentController:
         return base.CoreErrorSerializer(error, status).serialize(self._flask_request.path), status
 
 
-class VendorListController:
+class ProviderListController:
     def __init__(self, registry=None):
         self._registry = registry or payment_registry
 
-    def list_vendors(self):
-        return {'vendors': self._registry.vendor_names()}, http.HTTPStatus.OK
+    def list_providers(self):
+        return {'providers': self._registry.provider_names()}, http.HTTPStatus.OK
