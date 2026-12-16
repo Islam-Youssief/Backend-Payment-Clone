@@ -254,3 +254,18 @@ class UnknownProviderError(SerializableError):
 
     def _add_data(self, serialized):
         serialized.update(provider=self.provider)
+
+
+class ProviderUnavailableError(SerializableError):
+    """
+    Exception raised when a payment provider cannot be reached or returns an unreadable response.
+
+    :param str provider: The provider that failed.
+    """
+
+    def __init__(self, provider, message=None):
+        super().__init__(message or f"Payment provider <{provider}> is unavailable")
+        self.provider = provider
+
+    def _add_data(self, serialized):
+        serialized.update(provider=self.provider)

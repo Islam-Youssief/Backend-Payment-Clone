@@ -43,18 +43,7 @@ class TestStripeClient(unittest.TestCase):
         assert_that(client_without_doubles._request_sender).is_instance_of(requests_service.WiremockRequester)
 
     def test_create_payment_intents_calls_stripe_correctly(self):
-        data = {
-            "provider": "stripe",
-            "amount": 100,
-            "currency": "USD",
-            "card": {
-                "holder": "TESTER TESTING PAYMENT",
-                "number": "4242424242424242",
-                "cvv": "123",
-                "expiryMonth": 12,
-                "expiryYear": 2030
-            }
-        }
+        data = {'amount': 100, 'currency': 'usd'}
         response = self.client.create_payment_intent(data=data)
         assert_that(response.json().get('id')).is_equal_to('pi_fake_123')
 

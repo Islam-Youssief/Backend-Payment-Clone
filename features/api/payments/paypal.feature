@@ -11,7 +11,7 @@ Feature: PayPal Payment API
     Customers can retrieve their payment invoice after a successful payment if he has valid token, 
     valid payment information, and the payment is successful from the PayPal Server side.
     
-    Given a request url ${BASE_URL}/api/payments/paypal
+    Given a request url ${BASE_URL}/api/payments
         And request headers
             | param         | value         |
             | Authorization | DUMMY-FOR-NOW |
@@ -32,12 +32,12 @@ Feature: PayPal Payment API
             """
         When the request sends POST
         Then the response status is CREATED
-          And the response json at $.message is equal to "You have successfully paid with visa"
-          And the response json at $.status is equal to "success"
-          And the response json at $.transaction_id is equal to "1234567890"
-          And the response json at $.amount is equal to "100.00"
-          And the response json at $.currency is equal to "USD"
-          And the response json at $.payment_method is equal to "visa"
+          And the response json at $.result.message is equal to "You have successfully paid with visa"
+          And the response json at $.result.status is equal to "success"
+          And the response json at $.result.transactionId is equal to "1234567890"
+          And the response json at $.result.amount is equal to "100.00"
+          And the response json at $.result.currency is equal to "USD"
+          And the response json at $.result.paymentMethod is equal to "visa"
     
 
     # TODO: Add the other scenarios
