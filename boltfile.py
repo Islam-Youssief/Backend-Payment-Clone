@@ -12,6 +12,9 @@ bolt.register_module_tasks(bbr)
 bolt.register_module_tasks(utils_tasks)
 
 
+# Every feature run starts from an empty, migrated database
+FEATURE_DB_TASKS = ['shell.reset-feature-db', 'set-vars', 'shell.migrate-db']
+
 # Development tasks
 bolt.register_task('install', ['shell.uv-sync'])
 bolt.register_task('lint', ['shell.ruff-check', 'shell.ruff-format'])
@@ -19,6 +22,7 @@ bolt.register_task('ut', ['clear-pyc', 'shell.pytest'])
 bolt.register_task('ct', ['conttest'])
 bolt.register_task('ft', [
     'clear-pyc',
+    *FEATURE_DB_TASKS,
     'startup-server',
     'start-wiremock',
     'sleep',
@@ -26,6 +30,7 @@ bolt.register_task('ft', [
 ])
 bolt.register_task('ft-current', [
     'clear-pyc',
+    *FEATURE_DB_TASKS,
     'startup-server',
     'start-wiremock',
     'sleep',
@@ -33,6 +38,7 @@ bolt.register_task('ft-current', [
 ])
 bolt.register_task('ft-wip', [
     'clear-pyc',
+    *FEATURE_DB_TASKS,
     'startup-server',
     'start-wiremock',
     'sleep',
@@ -72,6 +78,7 @@ DOCS_DIR = os.path.join(PROJECT_ROOT, 'docs')
 GENERATED_DOCS_DIR = os.path.join(DOCS_DIR, 'generated')
 CODE_DOCUMENTATION_DEST_DIR = os.path.join(BUILD_DIR, 'code-docs')
 TEST_COVERAGE_DEST_DIR = os.path.join(BUILD_DIR, 'coverage')
+FEATURES_DB_PATH = os.path.join(BUILD_DIR, 'features.sqlite')
 
 # Wiremock
 WIREMOCK_PATH = os.path.join(TOOLS_DIR, 'wiremock')
@@ -113,6 +120,18 @@ config = {
                 ]
             },
         },
+        'reset-feature-db': {
+            'command': sys.executable,
+            'arguments': [
+                '-c',
+                'import pathlib, sys; db = pathlib.Path(sys.argv[1]); db.parent.mkdir(exist_ok=True); db.unlink(missing_ok=True)',
+                FEATURES_DB_PATH,
+            ],
+        },
+        'migrate-db': {
+            'command': sys.executable,
+            'arguments': ['-m', 'flask', '--app', START_UP_SCRIPT, 'db', 'upgrade'],
+        },
         'generate-rst-docs': {
             'command': 'sphinx-apidoc',
             'arguments': ['-o', GENERATED_DOCS_DIR, API_DIR]
@@ -129,6 +148,11 @@ config = {
     'mkdir': {
         'unit': {
             'directory': TEST_COVERAGE_DEST_DIR
+        }
+    },
+    'set-vars': {
+        'vars': {
+            'DATABASE_URL': f'sqlite:///{FEATURES_DB_PATH}',
         }
     },
     'sleep': {
