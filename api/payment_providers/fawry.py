@@ -5,6 +5,19 @@ import api.core.exceptions as exceptions
 import api.services.requests_service as requests_service
 
 FAWRY_PAYMENT_URL = 'atfawry.com/ECommerceWeb/Fawry/payments/charge'
+FAWRY_YEAR_MODULO = 100
+
+
+def to_payload(data, reference):
+    card = data['card']
+    return {
+        'merchantRefNum': reference,
+        'amount': data['amount'],
+        'cardNumber': card['number'],
+        'cardExpiryYear': f"{card['expiryYear'] % FAWRY_YEAR_MODULO:02d}",
+        'cardExpiryMonth': f"{card['expiryMonth']:02d}",
+        'cvv': card['cvv'],
+    }
 
 
 class FawryClient:
