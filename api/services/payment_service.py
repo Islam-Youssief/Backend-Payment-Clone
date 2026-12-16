@@ -18,6 +18,26 @@ class PaymentResult:
     provider_response: dict
 
 
+@dataclasses.dataclass(frozen=True)
+class CurrencyTotal:
+    currency: str
+    amount_minor: int
+    transactions: int
+
+
+@dataclasses.dataclass(frozen=True)
+class ProviderSummary:
+    provider: str
+    totals: list[CurrencyTotal]
+
+
+@dataclasses.dataclass(frozen=True)
+class PaymentsSummary:
+    transactions: int
+    totals: list[CurrencyTotal]
+    providers: list[ProviderSummary]
+
+
 def _new_reference() -> str:
     return str(uuid.uuid4())
 
@@ -68,3 +88,22 @@ class PaymentService:
             return getattr(client, entry.method_name)(payload)
         except requests.RequestException as exc:
             raise exceptions.ProviderUnavailableError(provider) from exc
+
+    def summary(self) -> PaymentsSummary:
+        rows = self._repository.accepted_totals()
+        return PaymentsSummary(
+            transactions=sum(row.transactions for row in rows),
+            totals=self._totals_per_currency(rows),
+            providers=[
+                ProviderSummary(provider, self._totals_per_currency([row for row in rows if row.provider == provider]))
+                for provider in dict.fromkeys(row.provider for row in rows)
+            ],
+        )
+
+    def _totals_per_currency(self, rows) -> list[CurrencyTotal]:
+        amounts = {}
+        transactions = {}
+        for row in rows:
+            amounts[row.currency] = amounts.get(row.currency, 0) + row.amount_minor
+            transactions[row.currency] = transactions.get(row.currency, 0) + row.transactions
+        return [CurrencyTotal(currency, amounts[currency], transactions[currency]) for currency in sorted(amounts)]
