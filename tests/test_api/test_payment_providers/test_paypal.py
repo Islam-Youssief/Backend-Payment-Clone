@@ -8,6 +8,27 @@ import api.payment_providers.paypal as paypal
 
 import tests.doubles.requests as requests_doubles
 
+class TestPayPalPayload(unittest.TestCase):
+
+    def test_maps_unified_request_to_paypal_order(self):
+        data = {
+            "provider": "paypal",
+            "amount": 50,
+            "currency": "USD",
+            "card": {"holder": "Ahmed Mohamed Ali", "number": "4242424242424242", "cvv": "123", "expiryMonth": 3, "expiryYear": 2030},
+        }
+        payload = paypal.to_payload(data, 'ref-1')
+        assert_that(payload).is_equal_to({
+            'intent': 'CAPTURE',
+            'purchase_units': [{'reference_id': 'ref-1', 'amount': {'currency_code': 'USD', 'value': '50.00'}}],
+            'payment_source': {'card': {
+                'name': 'Ahmed Mohamed Ali',
+                'number': '4242424242424242',
+                'expiry': '2030-03',
+                'security_code': '123',
+            }},
+        })
+
 
 class TestPayPalClient(unittest.TestCase):
 
