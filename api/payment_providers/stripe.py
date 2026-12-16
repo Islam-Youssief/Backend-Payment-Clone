@@ -10,7 +10,7 @@ class StripeClient:
     def __init__(self,env,test_request_sender=None):
         self._env = env
         self._request_sender = test_request_sender or requests_service.get_service(self._env)
-        self._validator = validators.UserPaymentDataValidator()
+        self._validator = validators.PaymentRequestValidator()
 
     @property
     def _headers(self):

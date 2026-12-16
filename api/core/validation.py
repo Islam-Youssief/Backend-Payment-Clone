@@ -3,11 +3,12 @@ import re
 import api.core.exceptions as exceptions
 
 
-class UserPaymentDataValidator:
-    REQUIRED_FIELDS = ('cardHolder', 'cardNumber', 'amount', 'cvv')
+class PaymentRequestValidator:
+    REQUIRED_FIELDS = ('provider', 'amount', 'currency', 'cardHolder', 'cardNumber', 'cvv')
 
     def validate(self, data):
         self._validate_required_fileds(data)
+        self._validate_currency(data.get('currency'))
         self._validate_having_many_names(data.get('cardHolder'))
         self._validate_card_number(data.get('cardNumber'))
         self._validate_amount(data.get('amount'))
@@ -18,6 +19,10 @@ class UserPaymentDataValidator:
         for required_field in self.REQUIRED_FIELDS:
             if required_field not in data:
                 raise exceptions.RequiredInputError(required_field)
+
+    def _validate_currency(self, currency):
+        if not isinstance(currency, str) or not re.fullmatch(r'[A-Z]{3}', currency):
+            raise exceptions.InvalidInputError(pname='currency', invalid_value=currency, message='Currency must be 3 uppercase letters')
 
     def _validate_having_many_names(self, card_holder):
         if not isinstance(card_holder, str) or len(card_holder.split()) < 3:

@@ -6,11 +6,13 @@ import api.core.exceptions as exceptions
 import api.core.validation as validators
 
 
-class TestUserPaymentDataValidator(unittest.TestCase):
+class TestPaymentRequestValidator(unittest.TestCase):
 
     def setUp(self):
-        self.validator = validators.UserPaymentDataValidator()
+        self.validator = validators.PaymentRequestValidator()
         self.data = {
+            "provider": "paypal",
+            "currency": "USD",
             "cardHolder": "TESTER TESTING VALUE",
             "cardNumber": "4242424242424242",
             "amount": 100,
@@ -20,6 +22,14 @@ class TestUserPaymentDataValidator(unittest.TestCase):
     def test_validate_valid_data_not_raising_error_if_values_are_valid(self):
         result = self.validator.validate(self.data)
         assert_that(result).is_true()
+
+    def test_provider_is_missing(self):
+        self.when_removing('provider')
+        self.expect_error_raised_with(exceptions.RequiredInputError, "Input <provider> is required", 'provider')
+
+    def test_currency_is_missing(self):
+        self.when_removing('currency')
+        self.expect_error_raised_with(exceptions.RequiredInputError, "Input <currency> is required", 'currency')
 
     def test_card_holder_is_missing(self):
         self.when_removing('cardHolder')
@@ -64,6 +74,20 @@ class TestUserPaymentDataValidator(unittest.TestCase):
     def test_validating_cvv_is_not_more_than_four_numbers(self):
         self.when_changed('cvv', '12345')
         self.expect_error_raised_with(exceptions.InvalidInputError, "CVV must be 3 or 4 digits long", 'cvv')
+
+    def test_malformed_currency_is_invalid(self):
+        for currency in ('usd', 'US', 'USDD', '', 'U$D', 840):
+            with self.subTest(currency=currency):
+                self.when_changed('currency', currency)
+                self.expect_error_raised_with(exceptions.InvalidInputError, "Currency must be 3 uppercase letters", 'currency')
+
+    def test_unknown_provider_is_not_checked_here(self):
+        self.when_changed('provider', 'venmo')
+        assert_that(self.validator.validate(self.data)).is_true()
+
+    def test_four_digit_cvv_is_valid(self):
+        self.when_changed('cvv', '1234')
+        assert_that(self.validator.validate(self.data)).is_true()
 
     def test_float_amount_is_valid(self):
         self.when_changed('amount', 50.75)
