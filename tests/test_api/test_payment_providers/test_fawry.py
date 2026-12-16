@@ -8,6 +8,35 @@ import api.core.exceptions as exceptions
 import tests.doubles.requests as requests_doubles
 import api.services.requests_service as requests_service
 
+class TestFawryPayload(unittest.TestCase):
+
+    def test_maps_unified_request_to_fawry_charge(self):
+        data = {
+            "provider": "fawry",
+            "amount": 100.5,
+            "currency": "EGP",
+            "card": {"holder": "Ahmed Mohamed Ali", "number": "4242424242424242", "cvv": "123", "expiryMonth": 3, "expiryYear": 2030},
+        }
+        payload = fawry.to_payload(data, 'ref-1')
+        assert_that(payload).is_equal_to({
+            'merchantRefNum': 'ref-1',
+            'amount': 100.5,
+            'cardNumber': '4242424242424242',
+            'cardExpiryYear': '30',
+            'cardExpiryMonth': '03',
+            'cvv': '123',
+        })
+
+    def test_the_payload_is_accepted_by_the_fawry_validator(self):
+        data = {
+        "provider": "fawry",
+        "amount": 100.5,
+        "currency": "EGP",
+        "card": {"holder": "Ahmed Mohamed Ali", "number": "4242424242424242", "cvv": "123", "expiryMonth": 3, "expiryYear": 2030},
+    }
+        fawry.UserDataValidator().validate(fawry.to_payload(data, 'ref-1'))
+
+
 class TestFawryClient(unittest.TestCase):
     def setUp(self):
         self.request_sender = requests_doubles.RequestSenderDouble(json={'message': 'success'})
