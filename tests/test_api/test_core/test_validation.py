@@ -65,6 +65,23 @@ class TestUserPaymentDataValidator(unittest.TestCase):
         self.when_changed('cvv', '12345')
         self.expect_error_raised_with(exceptions.InvalidInputError, "CVV must be 3 or 4 digits long", 'cvv')
 
+    def test_float_amount_is_valid(self):
+        self.when_changed('amount', 50.75)
+        assert_that(self.validator.validate(self.data)).is_true()
+
+    def test_wrongly_typed_values_are_invalid(self):
+        cases = {'amount': (True, '50', None), 'cardNumber': (1234567812345678,), 'cvv': (123,), 'cardHolder': (None,)}
+        for field, values in cases.items():
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    with self.assertRaises(exceptions.InvalidInputError) as exc:
+                        self.validator.validate({**self.data, field: value})
+                    assert_that(exc.exception.name).is_equal_to(field)
+
+    def test_trailing_newline_is_not_accepted(self):
+        self.when_changed('cvv', '123\n')
+        self.expect_error_raised_with(exceptions.InvalidInputError, "CVV must be 3 or 4 digits long", 'cvv')
+
     def when_removing(self, key):
         del self.data[key]
         return self
