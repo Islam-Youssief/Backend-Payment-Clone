@@ -4,9 +4,28 @@ import json
 import api.core.config as configuration
 import api.services.requests_service as requests_service
 import api.core.exceptions as exception
+import api.core.money as money
 
 
 CHECKOUT_PAYMENT_URL = "api.sandbox.checkout.com/payments"
+CHECKOUT_CARD_SOURCE_TYPE = "card"
+
+
+def to_payload(data, reference):
+    card = data['card']
+    return {
+        'source': {
+            'type': CHECKOUT_CARD_SOURCE_TYPE,
+            'number': card['number'],
+            'cvv': card['cvv'],
+            'expiry_month': card['expiryMonth'],
+            'expiry_year': card['expiryYear'],
+        },
+        'currency': data['currency'],
+        'amount': money.to_minor_units(data['amount']),
+        'processing_channel_id': configuration.PaymentsConfig().checkout_processing_channel_id,
+        'reference': reference,
+    }
 
 
 class CheckoutClient:

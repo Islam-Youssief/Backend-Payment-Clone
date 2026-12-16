@@ -10,6 +10,33 @@ import api.core.exceptions as exception
 
 import api.core.config as configuration
 
+class TestCheckoutPayload(unittest.TestCase):
+
+    def test_maps_unified_request_to_checkout_payment(self):
+        data = {
+            "provider": "checkout",
+            "amount": 19.99,
+            "currency": "USD",
+            "card": {"holder": "Ahmed Mohamed Ali", "number": "4242424242424242", "cvv": "123", "expiryMonth": 3, "expiryYear": 2030},
+        }
+        payload = checkout.to_payload(data, 'ref-1')
+        assert_that(payload).is_equal_to({
+            'source': {'type': 'card', 'number': '4242424242424242', 'cvv': '123', 'expiry_month': 3, 'expiry_year': 2030},
+            'currency': 'USD',
+            'amount': 1999,
+            'processing_channel_id': 'pc_test_123',
+            'reference': 'ref-1',
+        })
+
+    def test_the_payload_is_accepted_by_the_checkout_validator(self):
+        data = {
+        "provider": "checkout",
+        "amount": 19.99,
+        "currency": "USD",
+        "card": {"holder": "Ahmed Mohamed Ali", "number": "4242424242424242", "cvv": "123", "expiryMonth": 3, "expiryYear": 2030},
+    }
+        checkout.UserDataValidator().validate_payment_data(checkout.to_payload(data, 'ref-1'))
+
 
 class TestCheckoutClient(unittest.TestCase):
     def setUp(self):
