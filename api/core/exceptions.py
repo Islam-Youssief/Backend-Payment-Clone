@@ -241,16 +241,16 @@ class ValidationError(SerializableError):
         super().__init__(message)
 
 
-class UnknownVendorError(SerializableError):
+class UnknownProviderError(SerializableError):
     """
-    Exception raised when a payment vendor is not registered.
+    Exception raised when a payment provider is not registered.
 
-    :param str vendor: The vendor name that was requested.
+    :param str provider: The provider name that was requested.
     """
 
-    def __init__(self, vendor, message=None):
-        super().__init__(message or f"Unknown payment vendor <{vendor}>")
-        self.vendor = vendor
+    def __init__(self, provider, message=None):
+        super().__init__(message or f"Unknown payment provider <{provider}>")
+        self.provider = provider
 
     def _add_data(self, serialized):
-        serialized.update(vendor=self.vendor)
+        serialized.update(provider=self.provider)

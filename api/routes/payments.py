@@ -19,9 +19,9 @@ def paypal_payment():
     return paypal.PayPalController(fl.request, configurations.AppConfig()).pay()
 
 
-@payments_api.route('/vendors', methods=['GET'])
-def list_vendors():
-    return vendor.VendorListController().list_vendors()
+@payments_api.route('/providers', methods=['GET'])
+def list_providers():
+    return vendor.ProviderListController().list_providers()
 
 
 @payments_api.route('/<vendor_name>', methods=['POST'])
