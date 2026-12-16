@@ -51,3 +51,15 @@ class PaymentsConfig:
     @property
     def paymob_secret_key(self):
         return os.environ.get('PAYMOB_SECRET_KEY') or 'test-secret-key'
+
+    @property
+    def checkout_processing_channel_id(self):
+        return os.environ.get('CHECKOUT_PROCESSING_CHANNEL_ID') or 'pc_test_123'
+
+    @property
+    def payment_callback_url(self):
+        return os.environ.get('PAYMENT_CALLBACK_URL') or 'http://localhost/callback'
+
+    @property
+    def payment_notification_url(self):
+        return os.environ.get('PAYMENT_NOTIFICATION_URL') or 'http://localhost/webhook'
