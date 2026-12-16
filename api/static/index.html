@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payments dashboard</title>
+  <meta name="description" content="See the totals of accepted payments and pay with any supported provider.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Payments</h1>
+    <p>Totals of accepted payments, and one form to pay with any provider.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <div class="stats">
+        <div class="stat">
+          <h3>Transactions</h3>
+          <p class="stat-value" id="transactions-count">–</p>
+        </div>
+        <div class="stat">
+          <h3>Total received</h3>
+          <ul class="totals" id="overall-totals"><li>–</li></ul>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <caption>Accepted payments by provider</caption>
+          <thead>
+            <tr><th scope="col">Provider</th><th scope="col">Transactions</th><th scope="col">Total</th></tr>
+          </thead>
+          <tbody id="provider-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="pay-title">
+      <h2 id="pay-title">Pay with</h2>
+      <form id="payment-form">
+        <fieldset id="provider-options">
+          <legend>Provider</legend>
+        </fieldset>
+
+        <fieldset id="payment-details" hidden>
+          <legend>Payment</legend>
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input id="amount" name="amount" type="number" min="0.01" step="0.01" value="50" required>
+          </div>
+          <div class="field" id="currency-field"></div>
+          <div class="field">
+            <label for="customerName">Customer name (optional)</label>
+            <input id="customerName" name="customerName" type="text" maxlength="120" autocomplete="name">
+          </div>
+        </fieldset>
+
+        <fieldset id="card-details" hidden>
+          <legend>Card</legend>
+          <div class="field">
+            <label for="card-holder">Card holder</label>
+            <input id="card-holder" type="text" autocomplete="cc-name" value="Ahmed Mohamed Ali" required>
+          </div>
+          <div class="field">
+            <label for="card-number">Card number</label>
+            <input id="card-number" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="16" value="1111111111111111" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="card-expiry-month">Expiry month</label>
+              <input id="card-expiry-month" type="number" min="1" max="12" value="12" required>
+            </div>
+            <div class="field">
+              <label for="card-expiry-year">Expiry year</label>
+              <input id="card-expiry-year" type="number" min="1000" max="9999" value="2030" required>
+            </div>
+            <div class="field">
+              <label for="card-cvv">CVV</label>
+              <input id="card-cvv" type="text" inputmode="numeric" autocomplete="cc-csc" maxlength="4" value="123" required>
+            </div>
+          </div>
+          <p class="hint">Local mock servers accept 1111111111111111 with CVV 123, and Checkout.com needs 2242424242424242 with CVV 100.</p>
+        </fieldset>
+
+        <button type="submit" id="pay-button" hidden>Pay</button>
+      </form>
+
+      <div class="result" aria-live="polite">
+        <p id="result-status">Select a provider to start.</p>
+        <pre id="result-body" hidden></pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/payment.js"></script>
+</body>
+</html>

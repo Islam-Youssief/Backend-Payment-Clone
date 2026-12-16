@@ -19,6 +19,7 @@ class TestPaymentService(unittest.TestCase):
         ClientDouble.created_with = None
         ClientDouble.received_payload = None
         ClientDouble.error = None
+        ClientDouble.json_error = None
         entry = registry.ProviderEntry(ClientDouble, 'create_payment', to_payload_double, True, frozenset({'EGP'}))
         self.registry = RegistryDouble(entry)
         self.service = payment_service.PaymentService(
@@ -96,6 +97,13 @@ class TestPaymentService(unittest.TestCase):
             self.service.pay(self._get_dummy_body())
         assert_that(exc.exception.provider).is_equal_to('paymob')
         assert_that(exc.exception.__cause__).is_same_as(ClientDouble.error)
+        assert_that(self.events).is_equal_to(['added:pending', 'provider_called', 'status:ref-1:failed'])
+
+    def test_unreadable_provider_response_is_raised_as_unavailable_and_the_payment_is_marked_failed(self):
+        ClientDouble.json_error = requests.exceptions.JSONDecodeError('Expecting value', 'Request was not matched', 0)
+        with self.assertRaises(exceptions.ProviderUnavailableError) as exc:
+            self.service.pay(self._get_dummy_body())
+        assert_that(exc.exception.__cause__).is_same_as(ClientDouble.json_error)
         assert_that(self.events).is_equal_to(['added:pending', 'provider_called', 'status:ref-1:failed'])
 
     def _get_dummy_body(self):
@@ -198,6 +206,7 @@ class ClientDouble:
     created_with = None
     received_payload = None
     error = None
+    json_error = None
 
     def __init__(self, env):
         ClientDouble.created_with = env
@@ -210,6 +219,8 @@ class ClientDouble:
         return self
 
     def json(self):
+        if ClientDouble.json_error:
+            raise ClientDouble.json_error
         return {'status': 'ok'}
 
 
