@@ -56,8 +56,7 @@ class StartWiremockTask(bolt_api.Task):
         self.process = self._popen()
 
     def _popen(self):
-        s_args = ' '.join(self.args)
-        return subprocess.Popen(s_args, shell=True)
+        return subprocess.Popen(self.args)
 
     def _terminate(self):
         requests.post(f'{self.url}:{self.port}/__admin/shutdown')
