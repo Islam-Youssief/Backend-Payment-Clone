@@ -46,7 +46,12 @@ class ProviderListController:
         self._registry = registry or payment_registry
 
     def list_providers(self):
-        return {'providers': self._registry.provider_names()}, http.HTTPStatus.OK
+        providers = [self._serialize(name, entry) for name, entry in self._registry.all_providers().items()]
+        return {'providers': providers}, http.HTTPStatus.OK
+
+    def _serialize(self, name, entry):
+        currencies = sorted(entry.supported_currencies) if entry.supported_currencies is not None else None
+        return {'name': name, 'requiresCard': entry.requires_card, 'supportedCurrencies': currencies}
 
 
 class PaymentSummaryController:
