@@ -46,6 +46,7 @@ bolt.register_task('ft-wip', [
 ])
 bolt.register_task('start-dev', [
     'clear-pyc',
+    'shell.migrate-db',
     'startup-server',
     'start-wiremock',
     'sleep',
