@@ -1,5 +1,6 @@
 import flask as fl
 
+import api.routes.pages as pages
 import api.routes.payments as payments
 
 
@@ -13,4 +14,4 @@ def register_blueprints(app):
     for blueprint in BLUEPRINTS:
         api.register_blueprint(blueprint)
     app.register_blueprint(api)
-
+    app.register_blueprint(pages.pages)
