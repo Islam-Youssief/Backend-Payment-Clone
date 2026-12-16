@@ -1,5 +1,4 @@
 import api.services.requests_service as requests_service
-import api.payment_providers.mezza_validator as validators
 import api.core.config as configurations
 import time
 import hashlib
@@ -30,15 +29,12 @@ def to_payload(data, reference):
 
 class MezzaClient:
 
-    def __init__(self, env, test_request_sender=None, test_validator=None, test_headers_builder=None):
+    def __init__(self, env, test_request_sender=None, test_headers_builder=None):
         self._env = env
         self._request_sender = test_request_sender or requests_service.get_service(self._env)
-        self._validator = test_validator or validators.MeezaPaymentDataValidator()
         self._headers_builder = test_headers_builder or _MeezaAuthBuilder()
 
     def create_payment(self, data):
-        self._validator.validate(data)
-
         response = self._request_sender.request(
             method='POST',
             url=MEZZA_PAYMENT_URL,
