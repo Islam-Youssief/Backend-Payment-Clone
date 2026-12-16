@@ -76,6 +76,7 @@ h3 { margin: 0; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
 
 .totals { margin: 0.25rem 0 0; padding: 0; list-style: none; font-weight: 600; }
 .stat .totals { font-size: 1.25rem; }
+td .totals { margin: 0; }
 
 .table-wrapper { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
