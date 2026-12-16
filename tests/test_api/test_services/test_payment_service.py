@@ -1,0 +1,139 @@
+import unittest
+
+import requests
+from assertpy import assert_that
+
+import api.core.exceptions as exceptions
+import api.payment_providers.registry as registry
+import api.services.payment_service as payment_service
+
+
+class TestPaymentService(unittest.TestCase):
+    def setUp(self):
+        self.env = 'lcl'
+        self.validator = ValidatorDouble()
+        ClientDouble.created_with = None
+        ClientDouble.received_payload = None
+        ClientDouble.error = None
+        entry = registry.ProviderEntry(ClientDouble, 'create_payment', to_payload_double, True, frozenset({'EGP'}))
+        self.registry = RegistryDouble(entry)
+        self.service = payment_service.PaymentService(
+            self, self.registry, lambda *args: self.validator.configured_with(*args), lambda: 'ref-1'
+        )
+
+    def test_pay_validates_maps_and_calls_the_provider(self):
+        body = self._get_dummy_body()
+
+        result = self.service.pay(body)
+
+        assert_that(result).is_equal_to(payment_service.PaymentResult('paymob', 'ref-1', {'status': 'ok'}))
+        assert_that(self.registry.requested_provider).is_equal_to('paymob')
+        assert_that(self.validator.data).is_equal_to(body)
+        assert_that(self.validator.requires_card).is_true()
+        assert_that(self.validator.supported_currencies).is_equal_to(frozenset({'EGP'}))
+        assert_that(ClientDouble.created_with).is_equal_to('lcl')
+        assert_that(ClientDouble.received_payload).is_equal_to({'mapped': body, 'reference': 'ref-1'})
+
+    def test_default_collaborators_are_real(self):
+        service = payment_service.PaymentService(self)
+        assert_that(service._registry).is_equal_to(registry)
+        assert_that(service._reference_factory()).is_instance_of(str)
+
+    def test_missing_provider_raises_required_input_error(self):
+        body = self._get_dummy_body()
+        del body['provider']
+        with self.assertRaises(exceptions.RequiredInputError) as exc:
+            self.service.pay(body)
+        assert_that(exc.exception.name).is_equal_to('provider')
+
+    def test_non_object_body_raises_invalid_input_error(self):
+        with self.assertRaises(exceptions.InvalidInputError) as exc:
+            self.service.pay(['paymob'])
+        assert_that(exc.exception.name).is_equal_to('body')
+
+    def test_unknown_provider_is_raised(self):
+        self.registry.error = exceptions.UnknownProviderError('venmo')
+        with self.assertRaises(exceptions.UnknownProviderError):
+            self.service.pay(self._get_dummy_body())
+
+    def test_invalid_input_is_raised_before_calling_the_provider(self):
+        self.validator.error = exceptions.InvalidInputError('amount', -1)
+        with self.assertRaises(exceptions.InvalidInputError):
+            self.service.pay(self._get_dummy_body())
+        assert_that(ClientDouble.received_payload).is_none()
+
+    def test_provider_response_error_is_raised(self):
+        ClientDouble.error = exceptions.ResponseError(FailedResponseDouble())
+        with self.assertRaises(exceptions.ResponseError):
+            self.service.pay(self._get_dummy_body())
+
+    def test_unreachable_provider_is_raised_as_provider_unavailable_with_its_cause(self):
+        ClientDouble.error = requests.ConnectionError('refused')
+        with self.assertRaises(exceptions.ProviderUnavailableError) as exc:
+            self.service.pay(self._get_dummy_body())
+        assert_that(exc.exception.provider).is_equal_to('paymob')
+        assert_that(exc.exception.__cause__).is_same_as(ClientDouble.error)
+
+    def _get_dummy_body(self):
+        return {'provider': 'paymob', 'amount': 100, 'currency': 'EGP'}
+
+
+def to_payload_double(data, reference):
+    return {'mapped': data, 'reference': reference}
+
+
+class RegistryDouble:
+    def __init__(self, entry):
+        self._entry = entry
+        self.error = None
+        self.requested_provider = None
+
+    def get_provider(self, name):
+        self.requested_provider = name
+        if self.error:
+            raise self.error
+        return self._entry
+
+
+class ValidatorDouble:
+    def __init__(self):
+        self.data = None
+        self.error = None
+        self.requires_card = None
+        self.supported_currencies = None
+
+    def configured_with(self, requires_card, supported_currencies):
+        self.requires_card = requires_card
+        self.supported_currencies = supported_currencies
+        return self
+
+    def validate(self, data):
+        self.data = data
+        if self.error:
+            raise self.error
+
+
+class ClientDouble:
+    created_with = None
+    received_payload = None
+    error = None
+
+    def __init__(self, env):
+        ClientDouble.created_with = env
+
+    def create_payment(self, payload):
+        if ClientDouble.error:
+            raise ClientDouble.error
+        ClientDouble.received_payload = payload
+        return self
+
+    def json(self):
+        return {'status': 'ok'}
+
+
+class FailedResponseDouble:
+    status_code = 500
+    text = 'boom'
+
+    def json(self):
+        return {'error': 'boom'}
