@@ -19,3 +19,10 @@ class TestToMinorUnits(unittest.TestCase):
 
     def test_returns_an_integer(self):
         assert_that(money.to_minor_units(100.5)).is_instance_of(int)
+
+
+class TestToMajorUnits(unittest.TestCase):
+
+    def test_converts_minor_units_to_a_major_amount(self):
+        assert_that(money.to_major_units(1999)).is_equal_to(19.99)
+        assert_that(money.to_major_units(5000)).is_equal_to(50.0)

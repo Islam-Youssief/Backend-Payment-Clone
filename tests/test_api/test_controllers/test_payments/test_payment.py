@@ -83,6 +83,37 @@ class TestProviderListController(unittest.TestCase):
         assert_that(payment.ProviderListController()._registry).is_equal_to(registry)
 
 
+class TestPaymentSummaryController(unittest.TestCase):
+
+    def test_summary_is_serialized_in_major_units(self):
+        service = SummaryServiceDouble(payment_service.PaymentsSummary(
+            transactions=3,
+            totals=[payment_service.CurrencyTotal('EGP', 12550, 3)],
+            providers=[payment_service.ProviderSummary('paymob', [payment_service.CurrencyTotal('EGP', 12550, 3)])],
+        ))
+
+        response, status_code = payment.PaymentSummaryController(None, service).summary()
+
+        assert_that(status_code).is_equal_to(http.HTTPStatus.OK)
+        assert_that(response).is_equal_to({
+            'transactions': 3,
+            'totals': [{'currency': 'EGP', 'amount': 125.5, 'transactions': 3}],
+            'providers': [{'provider': 'paymob', 'totals': [{'currency': 'EGP', 'amount': 125.5, 'transactions': 3}]}],
+        })
+
+    def test_default_service_is_real(self):
+        controller = payment.PaymentSummaryController(None)
+        assert_that(controller._service).is_instance_of(payment_service.PaymentService)
+
+
+class SummaryServiceDouble:
+    def __init__(self, summary):
+        self._summary = summary
+
+    def summary(self):
+        return self._summary
+
+
 class ServiceDouble:
     def __init__(self):
         self.received_body = None

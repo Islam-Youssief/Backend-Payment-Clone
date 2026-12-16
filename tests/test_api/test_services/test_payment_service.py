@@ -102,6 +102,49 @@ class TestPaymentService(unittest.TestCase):
         return {'provider': 'paymob', 'amount': 100, 'currency': 'EGP'}
 
 
+class TestPaymentServiceSummary(unittest.TestCase):
+
+    def test_summary_totals_per_currency_and_per_provider(self):
+        repository = TotalsRepositoryDouble([
+            payment_repository.ProviderCurrencyTotal('fawry', 'EGP', 10050, 1),
+            payment_repository.ProviderCurrencyTotal('paymob', 'EGP', 2500, 2),
+            payment_repository.ProviderCurrencyTotal('paypal', 'EUR', 100, 1),
+            payment_repository.ProviderCurrencyTotal('paypal', 'USD', 1999, 1),
+        ])
+
+        summary = payment_service.PaymentService(None, repository=repository).summary()
+
+        assert_that(summary).is_equal_to(payment_service.PaymentsSummary(
+            transactions=5,
+            totals=[
+                payment_service.CurrencyTotal('EGP', 12550, 3),
+                payment_service.CurrencyTotal('EUR', 100, 1),
+                payment_service.CurrencyTotal('USD', 1999, 1),
+            ],
+            providers=[
+                payment_service.ProviderSummary('fawry', [payment_service.CurrencyTotal('EGP', 10050, 1)]),
+                payment_service.ProviderSummary('paymob', [payment_service.CurrencyTotal('EGP', 2500, 2)]),
+                payment_service.ProviderSummary('paypal', [
+                    payment_service.CurrencyTotal('EUR', 100, 1),
+                    payment_service.CurrencyTotal('USD', 1999, 1),
+                ]),
+            ],
+        ))
+
+    def test_summary_is_empty_without_accepted_payments(self):
+        summary = payment_service.PaymentService(None, repository=TotalsRepositoryDouble([])).summary()
+
+        assert_that(summary).is_equal_to(payment_service.PaymentsSummary(0, [], []))
+
+
+class TotalsRepositoryDouble:
+    def __init__(self, totals):
+        self._totals = totals
+
+    def accepted_totals(self):
+        return self._totals
+
+
 def to_payload_double(data, reference):
     return {'mapped': data, 'reference': reference}
 

@@ -3,6 +3,7 @@ import logging
 
 import api.controllers.base as base
 import api.core.exceptions as exceptions
+import api.core.money as money
 import api.payment_providers.registry as payment_registry
 import api.services.payment_service as payment_service
 
@@ -46,3 +47,25 @@ class ProviderListController:
 
     def list_providers(self):
         return {'providers': self._registry.provider_names()}, http.HTTPStatus.OK
+
+
+class PaymentSummaryController:
+    def __init__(self, config, service=None):
+        self._service = service or payment_service.PaymentService(config)
+
+    def summary(self):
+        summary = self._service.summary()
+        return {
+            'transactions': summary.transactions,
+            'totals': self._serialize_totals(summary.totals),
+            'providers': [
+                {'provider': provider.provider, 'totals': self._serialize_totals(provider.totals)}
+                for provider in summary.providers
+            ],
+        }, http.HTTPStatus.OK
+
+    def _serialize_totals(self, totals):
+        return [
+            {'currency': total.currency, 'amount': money.to_major_units(total.amount_minor), 'transactions': total.transactions}
+            for total in totals
+        ]
