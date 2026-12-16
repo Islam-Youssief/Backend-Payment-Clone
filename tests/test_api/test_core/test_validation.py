@@ -3,7 +3,7 @@ import unittest
 from assertpy import assert_that
 
 import api.core.exceptions as exceptions
-import api.payment_providers.validators as validators
+import api.core.validation as validators
 
 
 class TestUserPaymentDataValidator(unittest.TestCase):

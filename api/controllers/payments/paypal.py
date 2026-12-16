@@ -4,7 +4,7 @@ import logging
 import api.controllers.base as base
 import api.core.exceptions as exceptions
 import api.core.serializers.json as sjson
-import api.payment_providers.validators as validators
+import api.core.validation as validators
 import api.payment_providers.paypal as paypal_service
 
 

@@ -1,6 +1,6 @@
 import api.core.config as configurations
 import api.services.requests_service as requests_service
-import api.payment_providers.validators as validators
+import api.core.validation as validators
 
 
 STRIPE_PAYMENT_INTENTS_URL = "https://api.stripe.com/v1/payments_intents"
