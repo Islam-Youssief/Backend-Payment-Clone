@@ -4,8 +4,11 @@ import uuid
 import requests
 
 import api.core.exceptions as exceptions
+import api.core.money as money
 import api.core.validation as validation
+import api.models as models
 import api.payment_providers.registry as payment_registry
+import api.repositories.payment_repository as payment_repository
 
 
 @dataclasses.dataclass(frozen=True)
@@ -20,19 +23,37 @@ def _new_reference() -> str:
 
 
 class PaymentService:
-    def __init__(self, config, registry=None, validator_factory=None, reference_factory=None):
+    def __init__(self, config, registry=None, validator_factory=None, reference_factory=None, repository=None):
         self._config = config
         self._registry = registry or payment_registry
         self._validator_factory = validator_factory or validation.PaymentRequestValidator
         self._reference_factory = reference_factory or _new_reference
+        self._repository = repository or payment_repository.PaymentRepository()
 
     def pay(self, body) -> PaymentResult:
         provider = self._provider_name(body)
         entry = self._registry.get_provider(provider)
         self._validator_factory(entry.requires_card, entry.supported_currencies).validate(body)
         reference = self._reference_factory()
-        response = self._call_provider(provider, entry, entry.to_payload(body, reference))
+        payload = entry.to_payload(body, reference)
+        self._repository.add(self._new_pending_payment(body, provider, reference))
+        try:
+            response = self._call_provider(provider, entry, payload)
+        except (exceptions.ResponseError, exceptions.ProviderUnavailableError):
+            self._repository.set_status(reference, models.PaymentStatus.FAILED)
+            raise
+        self._repository.set_status(reference, models.PaymentStatus.ACCEPTED)
         return PaymentResult(provider, reference, response.json())
+
+    def _new_pending_payment(self, body, provider, reference):
+        return models.Payment(
+            id=reference,
+            provider=provider,
+            amount_minor=money.to_minor_units(body['amount']),
+            currency=body['currency'],
+            customer_name=body.get('customerName'),
+            status=models.PaymentStatus.PENDING,
+        )
 
     def _provider_name(self, body):
         if not isinstance(body, dict):
