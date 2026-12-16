@@ -1,0 +1,219 @@
+tags:
+  - name: Payments
+    description: Unified payments endpoint. One request body works for every provider.
+
+paths:
+  pay:
+    post:
+      tags:
+        - Payments
+      summary: Pay with a provider
+      description: |
+        Validates the request, maps it to the chosen provider's own format and sends the payment.
+
+        | Provider | Card details | Currencies |
+        |---|---|---|
+        | `paypal` | required | any |
+        | `stripe` | required | any |
+        | `checkout` | required | any |
+        | `fawry` | required | EGP |
+        | `meeza` | not used | EGP |
+        | `paymob` | not used | EGP |
+
+        `amount` is in major units (`19.99`). It is converted to minor units for the providers that need them.
+        The returned `reference` identifies the payment and is the reference sent to the provider.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+            examples:
+              card_provider:
+                summary: Card provider (PayPal, Stripe, Checkout.com, Fawry)
+                value:
+                  provider: paypal
+                  amount: 50
+                  currency: USD
+                  card:
+                    holder: Ahmed Mohamed Ali
+                    number: '1111111111111111'
+                    cvv: '123'
+                    expiryMonth: 12
+                    expiryYear: 2030
+              redirect_provider:
+                summary: Redirect provider (Meeza, Paymob)
+                value:
+                  provider: paymob
+                  amount: 20
+                  currency: EGP
+      responses:
+        201:
+          description: The provider accepted the payment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+              example:
+                url: /api/payments
+                provider: paymob
+                reference: 2f243959-7057-41ec-97ce-07f09363c7c9
+                result:
+                  id: pi_test_bd49bb7fb4da48cfac4ec71ab4d8c433
+                  status: intended
+        400:
+          description: A field is missing or invalid, or the currency is not supported by the provider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                path: /api/payments
+                status: 400
+                description: Bad Request
+                message: Currency must be one of ['EGP'] for this provider
+                data:
+                  name: currency
+                  value: USD
+        404:
+          description: The provider is not registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                path: /api/payments
+                status: 404
+                description: Not Found
+                message: Unknown payment provider <venmo>
+                data:
+                  provider: venmo
+        502:
+          description: The provider could not be reached or rejected the request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                path: /api/payments
+                status: 502
+                description: Bad Gateway
+                message: Payment provider <paymob> is unavailable
+                data:
+                  provider: paymob
+
+  providers:
+    get:
+      tags:
+        - Payments
+      summary: List the payment providers
+      responses:
+        200:
+          description: The names accepted in the `provider` field
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvidersResponse'
+
+components:
+  schemas:
+    PaymentRequest:
+      type: object
+      required:
+        - provider
+        - amount
+        - currency
+      properties:
+        provider:
+          type: string
+          enum: [paypal, stripe, fawry, checkout, meeza, paymob]
+        amount:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          description: Amount in major units
+          example: 19.99
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: USD
+        customerName:
+          type: string
+          minLength: 1
+          description: Optional. Used as the payer name by Meeza.
+        card:
+          $ref: '#/components/schemas/Card'
+
+    Card:
+      type: object
+      description: Required for paypal, stripe, fawry and checkout. Ignored by meeza and paymob.
+      required:
+        - holder
+        - number
+        - cvv
+        - expiryMonth
+        - expiryYear
+      properties:
+        holder:
+          type: string
+          description: At least 3 names
+          example: Ahmed Mohamed Ali
+        number:
+          type: string
+          pattern: '^[0-9]{16}$'
+        cvv:
+          type: string
+          pattern: '^[0-9]{3,4}$'
+        expiryMonth:
+          type: integer
+          minimum: 1
+          maximum: 12
+        expiryYear:
+          type: integer
+          minimum: 1000
+          maximum: 9999
+          description: Four digits
+
+    PaymentResponse:
+      type: object
+      required:
+        - url
+        - provider
+        - reference
+        - result
+      properties:
+        url:
+          type: string
+        provider:
+          type: string
+        reference:
+          type: string
+          format: uuid
+        result:
+          type: object
+          description: The provider's own response, unchanged
+          additionalProperties: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        path:
+          type: string
+        status:
+          type: integer
+        description:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          description: The offending field and value, or the provider name
+          additionalProperties: true
+
+    ProvidersResponse:
+      type: object
+      properties:
+        providers:
+          type: array
+          items:
+            type: string
