@@ -26,6 +26,32 @@ SAMPLE_REQUEST = {
 }
 
 
+class TestMeezaPayload(unittest.TestCase):
+
+    def test_maps_unified_request_to_meeza_payment(self):
+        payload = mezza.to_payload({"amount": 100, "currency": "EGP", "customerName": "Jane Doe"}, 'ref-1')
+        assert_that(payload).is_equal_to({
+            "amount": 100,
+            "currency": "EGP",
+            "country": "EG",
+            "payment_method_id": "EW",
+            "payment_method_flow": "REDIRECT",
+            "payer": {"name": "Jane Doe"},
+            "order_id": "ref-1",
+            "description": "Online payment",
+            "notification_url": "http://localhost/webhook",
+            "callback_url": "http://localhost/callback",
+        })
+
+    def test_payer_is_empty_without_a_customer_name(self):
+        payload = mezza.to_payload({"amount": 100, "currency": "EGP"}, 'ref-1')
+        assert_that(payload['payer']).is_equal_to({})
+
+    def test_the_payload_is_accepted_by_the_meeza_validator(self):
+        payload = mezza.to_payload({"amount": 100, "currency": "EGP"}, 'ref-1')
+        mezza_validator.MeezaPaymentDataValidator().validate(payload)
+
+
 class TestMezzaClient(unittest.TestCase):
 
     def setUp(self):

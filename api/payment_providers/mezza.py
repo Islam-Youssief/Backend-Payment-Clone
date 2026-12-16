@@ -6,6 +6,26 @@ import hashlib
 
 
 MEZZA_PAYMENT_URL = "https://api.dlocal.com/payments"
+MEEZA_COUNTRY = "EG"
+MEEZA_PAYMENT_METHOD_ID = "EW"
+MEEZA_PAYMENT_FLOW = "REDIRECT"
+MEEZA_DESCRIPTION = "Online payment"
+
+
+def to_payload(data, reference):
+    config = configurations.PaymentsConfig()
+    return {
+        "amount": data["amount"],
+        "currency": data["currency"],
+        "country": MEEZA_COUNTRY,
+        "payment_method_id": MEEZA_PAYMENT_METHOD_ID,
+        "payment_method_flow": MEEZA_PAYMENT_FLOW,
+        "payer": {"name": data["customerName"]} if "customerName" in data else {},
+        "order_id": reference,
+        "description": MEEZA_DESCRIPTION,
+        "notification_url": config.payment_notification_url,
+        "callback_url": config.payment_callback_url,
+    }
 
 
 class MezzaClient:
