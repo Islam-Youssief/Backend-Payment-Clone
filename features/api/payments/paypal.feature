@@ -32,6 +32,8 @@ Feature: PayPal Payment API
             """
         When the request sends POST
         Then the response status is CREATED
+          And the response json at $.provider is equal to "paypal"
+          And the response json at $.reference is not null
           And the response json at $.result.message is equal to "You have successfully paid with visa"
           And the response json at $.result.status is equal to "success"
           And the response json at $.result.transactionId is equal to "1234567890"
