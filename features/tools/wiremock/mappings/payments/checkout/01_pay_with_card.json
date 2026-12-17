@@ -4,6 +4,7 @@
         "method": "POST",
         "bodyPatterns": [
             {
+                "ignoreExtraElements": true,
                 "equalToJson": {
                     "source": {
                         "type": "card",

@@ -6,6 +6,24 @@ import api.services.requests_service as requests_service
 
 PAYPAL_AUTHORIZATION_URL = 'api-m.paypal.com/v2/oauth2/token'
 PAYPAL_PAYMENT_URL = 'api-m.paypal.com/v2/checkout/orders'
+PAYPAL_CAPTURE_INTENT = 'CAPTURE'
+
+
+def to_payload(data, reference):
+    card = data['card']
+    return {
+        'intent': PAYPAL_CAPTURE_INTENT,
+        'purchase_units': [{
+            'reference_id': reference,
+            'amount': {'currency_code': data['currency'], 'value': f"{data['amount']:.2f}"},
+        }],
+        'payment_source': {'card': {
+            'name': card['holder'],
+            'number': card['number'],
+            'expiry': f"{card['expiryYear']}-{card['expiryMonth']:02d}",
+            'security_code': card['cvv'],
+        }},
+    }
 
 
 class PayPalClient:

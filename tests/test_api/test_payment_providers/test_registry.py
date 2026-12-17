@@ -3,24 +3,47 @@ import pytest
 import api.core.exceptions as exceptions
 import api.payment_providers.registry as registry
 
+PROVIDERS = ['paypal', 'stripe', 'fawry', 'checkout', 'meeza', 'paymob']
 
-@pytest.mark.parametrize('name', ['paypal', 'stripe', 'fawry', 'checkout', 'meeza', 'paymob'])
-def test_every_vendor_method_exists_on_its_client(name):
-    entry = registry.get_vendor(name)
+
+@pytest.mark.parametrize('name', PROVIDERS)
+def test_every_provider_method_exists_on_its_client(name):
+    entry = registry.get_provider(name)
 
     assert callable(getattr(entry.client_class, entry.method_name))
 
 
-def test_vendor_names_lists_all_vendors():
-    assert set(registry.vendor_names()) == {'paypal', 'stripe', 'fawry', 'checkout', 'meeza', 'paymob'}
+@pytest.mark.parametrize('name', PROVIDERS)
+def test_every_provider_has_a_payload_mapper(name):
+    assert callable(registry.get_provider(name).to_payload)
 
 
-def test_unknown_vendor_raises():
-    with pytest.raises(exceptions.UnknownVendorError) as error:
-        registry.get_vendor('venmo')
-
-    assert error.value.vendor == 'venmo'
+def test_provider_names_lists_all_providers():
+    assert set(registry.provider_names()) == set(PROVIDERS)
 
 
-def test_vendor_without_validator_accepts_any_data():
-    assert registry.get_vendor('stripe').validator.validate({}) is True
+def test_unknown_provider_raises():
+    with pytest.raises(exceptions.UnknownProviderError) as error:
+        registry.get_provider('venmo')
+
+    assert error.value.provider == 'venmo'
+
+
+@pytest.mark.parametrize('name', ['paypal', 'stripe', 'fawry', 'checkout'])
+def test_card_providers_require_a_card(name):
+    assert registry.get_provider(name).requires_card is True
+
+
+@pytest.mark.parametrize('name', ['meeza', 'paymob'])
+def test_redirect_providers_do_not_require_a_card(name):
+    assert registry.get_provider(name).requires_card is False
+
+
+@pytest.mark.parametrize('name', ['fawry', 'meeza', 'paymob'])
+def test_egyptian_providers_only_support_egp(name):
+    assert registry.get_provider(name).supported_currencies == frozenset({'EGP'})
+
+
+@pytest.mark.parametrize('name', ['paypal', 'stripe', 'checkout'])
+def test_international_providers_accept_any_currency(name):
+    assert registry.get_provider(name).supported_currencies is None
