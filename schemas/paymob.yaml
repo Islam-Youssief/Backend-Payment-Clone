@@ -1,0 +1,91 @@
+tags:
+  - name: Paymob Payment
+    description: Endpoints for Paymob payment integration
+
+paths:
+  paymob.create_payment:
+    post:
+      tags:
+        - Paymob Payment
+      summary: Create a Paymob payment intention
+      description: Creates a payment intention through Paymob. The amount is in cents and the currency is EGP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymobPaymentRequest'
+      responses:
+        '201':
+          description: Payment intention created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymobPaymentResponse'
+        '400':
+          description: Missing field or invalid value
+
+components:
+  schemas:
+    PaymobPaymentRequest:
+      type: object
+      required:
+        - amount
+        - currency
+        - payment_methods
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          description: Payment amount in cents, so 2000 is 20.00 EGP
+        currency:
+          type: string
+          enum:
+            - EGP
+        payment_methods:
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+              - type: integer
+              - type: string
+          description: Paymob integration IDs or names used to process the payment, such as 158 or card
+        special_reference:
+          type: string
+          description: Merchant reference returned by Paymob with the intention
+      example:
+        amount: 2000
+        currency: EGP
+        payment_methods:
+          - 158
+        special_reference: ORDER_123
+
+    PaymobPaymentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        intention_order_id:
+          type: integer
+        client_secret:
+          type: string
+          description: Token used to redirect the customer to Paymob checkout
+        status:
+          type: string
+        confirmed:
+          type: boolean
+        special_reference:
+          type: string
+        created:
+          type: string
+        object:
+          type: string
+      example:
+        id: pi_test_bd49bb7fb4da48cfac4ec71ab4d8c433
+        intention_order_id: 265715202
+        client_secret: egy_csk_test_94042f793419c5a0f14a4cadfda9d626
+        status: intended
+        confirmed: false
+        special_reference: ORDER_123
+        created: '2024-11-18T13:42:08.456634'
+        object: paymentintention

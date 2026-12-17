@@ -1,0 +1,27 @@
+{
+  "request": {
+    "urlPath": "/accept.paymob.com/v1/intention/",
+    "method": "POST",
+    "headers": {
+      "Authorization": {
+        "equalTo": "Token test-secret-key"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": "pi_test_bd49bb7fb4da48cfac4ec71ab4d8c433",
+      "intention_order_id": 265715202,
+      "client_secret": "egy_csk_test_94042f793419c5a0f14a4cadfda9d626",
+      "status": "intended",
+      "confirmed": false,
+      "special_reference": "ORDER_123",
+      "created": "2024-11-18T13:42:08.456634",
+      "object": "paymentintention"
+    }
+  }
+}
