@@ -27,7 +27,7 @@ class TestPayPalClient(unittest.TestCase):
         self.request_sender.assert_that_request_is_called_with(
             method='POST',
             url=paypal.PAYPAL_PAYMENT_URL,
-            data='fake_data',
+            json='fake_data',
             headers={'Authorization': 'Bearer fake_access_token'}
         )
         self.authorizer.assert_that_authorize_is_called()

@@ -1,6 +1,6 @@
 import api.core.config as configurations
 import api.services.requests_service as requests_service
-import api.payment_providers.validators as validators
+import api.core.validation as validators
 
 
 STRIPE_PAYMENT_INTENTS_URL = "https://api.stripe.com/v1/payments_intents"
@@ -10,7 +10,7 @@ class StripeClient:
     def __init__(self,env,test_request_sender=None):
         self._env = env
         self._request_sender = test_request_sender or requests_service.get_service(self._env)
-        self._validator = validators.UserPaymentDataValidator()
+        self._validator = validators.PaymentRequestValidator(requires_card=True)
 
     @property
     def _headers(self):

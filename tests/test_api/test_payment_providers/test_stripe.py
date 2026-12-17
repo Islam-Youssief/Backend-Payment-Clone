@@ -21,10 +21,16 @@ class TestStripeClient(unittest.TestCase):
 
     def test_create_payment_intents_calls_stripe_correctly(self):
         data = {
-            "cardHolder": "TESTER TESTING PAYMENT",
+            "provider": "stripe",
             "amount": 100,
-            "cardNumber":"4242424242424242",
-            "cvv":"123"
+            "currency": "USD",
+            "card": {
+                "holder": "TESTER TESTING PAYMENT",
+                "number": "4242424242424242",
+                "cvv": "123",
+                "expiryMonth": 12,
+                "expiryYear": 2030
+            }
         }
         response = self.client.create_payment_intent(data=data)
         assert_that(response.json().get('id')).is_equal_to('pi_fake_123')

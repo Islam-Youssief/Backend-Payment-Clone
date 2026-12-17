@@ -7,7 +7,7 @@ import api.payment_providers.mezza as mezza
 import api.payment_providers.paymob as paymob
 import api.payment_providers.paypal as paypal
 import api.payment_providers.stripe as stripe
-import api.payment_providers.validators as validators
+import api.core.validation as validators
 
 
 class _NoValidation:
@@ -24,7 +24,7 @@ class VendorEntry:
 
 # Only PayPal needs a validator here; the other clients validate inside their own method.
 _VENDORS = {
-    'paypal': VendorEntry(paypal.PayPalClient, 'pay_with_visa', validators.UserPaymentDataValidator()),
+    'paypal': VendorEntry(paypal.PayPalClient, 'pay_with_visa', validators.PaymentRequestValidator(requires_card=True)),
     'stripe': VendorEntry(stripe.StripeClient, 'create_payment_intent'),
     'fawry': VendorEntry(fawry.FawryClient, 'pay_with_visa'),
     'checkout': VendorEntry(checkout.CheckoutClient, 'pay_with_card'),

@@ -17,7 +17,7 @@ class PayPalClient:
 
     def pay_with_visa(self, data):
         access_token = self._authorizer.authorize()        
-        response = self._request_sender.request(method='POST', url=PAYPAL_PAYMENT_URL, data=data, headers={
+        response = self._request_sender.request(method='POST', url=PAYPAL_PAYMENT_URL, json=data, headers={
             'Authorization': f'Bearer {access_token}'
         })
         return response

@@ -4,7 +4,7 @@ import logging
 import api.controllers.base as base
 import api.core.exceptions as exceptions
 import api.core.serializers.json as sjson
-import api.payment_providers.validators as validators
+import api.core.validation as validators
 import api.payment_providers.paypal as paypal_service
 
 
@@ -12,7 +12,7 @@ class PayPalController:
     def __init__(self, flask_request, config, validator=None, handler=None):
         self._flask_request = flask_request
         self._config = config
-        self._validator = validator or validators.UserPaymentDataValidator()
+        self._validator = validator or validators.PaymentRequestValidator(requires_card=True)
         self._handler = handler or _PayPalHandler(self._config)
 
     @property
