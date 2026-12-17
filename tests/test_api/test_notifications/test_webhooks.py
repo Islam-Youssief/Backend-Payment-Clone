@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 import requests
 from assertpy import assert_that
 
-import webhooks.config as webhook_config
-import webhooks.payload as webhook_payload
-import webhooks.send_webhook as send_webhook
+import api.notifications.config as webhook_config
+import api.notifications.payload as webhook_payload
+import api.notifications.webhooks as webhooks
 from tests.doubles.requests import RequestSenderDouble
 
 WEBHOOK_URL = "https://webhook.test/invoke?sig=dummy"
@@ -23,44 +23,44 @@ class ConfigDouble:
 class TestWebhookSender(unittest.TestCase):
     def test_send_posts_payload_as_json_to_configured_url(self):
         requester = RequestSenderDouble(status_code=202)
-        sender = send_webhook.WebhookSender(ConfigDouble(), requester)
+        sender = webhooks.WebhookSender(ConfigDouble(), requester)
         payload = self._get_dummy_payload()
         sender.send(payload)
         requester.assert_that_request_is_called_with(
             "POST",
             WEBHOOK_URL,
             json=payload.to_json_dict(),
-            timeout=send_webhook.TIMEOUT_SECONDS,
+            timeout=webhooks.TIMEOUT_SECONDS,
         )
 
     def test_send_returns_none_when_accepted(self):
-        sender = send_webhook.WebhookSender(ConfigDouble(), RequestSenderDouble(status_code=202))
+        sender = webhooks.WebhookSender(ConfigDouble(), RequestSenderDouble(status_code=202))
         assert_that(sender.send(self._get_dummy_payload())).is_none()
 
     def test_raises_delivery_error_with_status_and_body_when_rejected(self):
         requester = RequestSenderDouble(status_code=400, text="schema mismatch")
-        sender = send_webhook.WebhookSender(ConfigDouble(), requester)
-        with self.assertRaises(send_webhook.WebhookDeliveryError) as exc:
+        sender = webhooks.WebhookSender(ConfigDouble(), requester)
+        with self.assertRaises(webhooks.WebhookDeliveryError) as exc:
             sender.send(self._get_dummy_payload())
         assert_that(exc.exception.status_code).is_equal_to(400)
         assert_that(exc.exception.body).is_equal_to("schema mismatch")
 
     def test_raises_delivery_error_when_upstream_is_down(self):
         requester = RequestSenderDouble(status_code=503)
-        sender = send_webhook.WebhookSender(ConfigDouble(), requester)
-        with self.assertRaises(send_webhook.WebhookDeliveryError) as exc:
+        sender = webhooks.WebhookSender(ConfigDouble(), requester)
+        with self.assertRaises(webhooks.WebhookDeliveryError) as exc:
             sender.send(self._get_dummy_payload())
         assert_that(exc.exception.status_code).is_equal_to(503)
 
     def test_error_message_does_not_contain_the_url(self):
-        sender = send_webhook.WebhookSender(ConfigDouble(), RequestSenderDouble(status_code=400))
-        with self.assertRaises(send_webhook.WebhookDeliveryError) as exc:
+        sender = webhooks.WebhookSender(ConfigDouble(), RequestSenderDouble(status_code=400))
+        with self.assertRaises(webhooks.WebhookDeliveryError) as exc:
             sender.send(self._get_dummy_payload())
         assert_that(str(exc.exception)).does_not_contain("sig=")
 
     def test_uses_real_dependencies_when_none_injected(self):
         with mock.patch.dict("os.environ", {"WEBHOOK_URL": WEBHOOK_URL}):
-            sender = send_webhook.WebhookSender()
+            sender = webhooks.WebhookSender()
         assert_that(sender._config).is_instance_of(webhook_config.WebhookConfig)
         assert_that(sender._requester).is_equal_to(requests)
 

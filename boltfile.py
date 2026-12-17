@@ -4,7 +4,7 @@ import sys
 import bolt
 import behave_restful.bolt_behave_restful as bbr
 
-import api.core.configurations as configurations
+import api.core.config as configurations
 import features.tasks as utils_tasks
 
 # For registering tasks

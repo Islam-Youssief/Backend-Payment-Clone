@@ -3,12 +3,12 @@ import os
 from assertpy import assert_that
 
 import api.services.requests_service as requests_service
-import api.services.payment.checkout as checkout
+import api.payment_providers.checkout as checkout
 
 import tests.doubles.requests as requests_doubles
 import api.core.exceptions as exception
 
-import api.core.configurations as configuration
+import api.core.config as configuration
 
 
 class TestCheckoutClient(unittest.TestCase):
@@ -28,7 +28,7 @@ class TestCheckoutClient(unittest.TestCase):
         self.request_sender.assert_that_request_is_called_with(
             method='POST',
             url=f'{configuration.PaymentsConfig().checkout_prefix_code}.{checkout.CHECKOUT_PAYMENT_URL}',
-            data=self._get_dummy_card(),
+            json=self._get_dummy_card(),
             headers={
                 'Authorization': f"Bearer {configuration.PaymentsConfig().checkout_secret_key}",
                 'Content-Type': 'application/json'

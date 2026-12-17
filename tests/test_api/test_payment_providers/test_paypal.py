@@ -4,7 +4,7 @@ import unittest
 from assertpy import assert_that
 
 import api.services.requests_service as requests_service
-import api.services.payment.paypal as paypal
+import api.payment_providers.paypal as paypal
 
 import tests.doubles.requests as requests_doubles
 

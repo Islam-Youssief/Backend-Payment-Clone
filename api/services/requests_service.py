@@ -3,7 +3,7 @@ import logging
 
 import requests
 
-import api.core.configurations as configurations
+import api.core.config as configurations
 import api.core.exceptions as exceptions
 
 
