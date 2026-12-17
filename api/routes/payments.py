@@ -21,3 +21,8 @@ def pay():
 @payments_api.route('/providers', methods=['GET'])
 def list_providers():
     return payment.ProviderListController().list_providers()
+
+
+@payments_api.route('/summary', methods=['GET'])
+def summary():
+    return payment.PaymentSummaryController(configurations.AppConfig()).summary()

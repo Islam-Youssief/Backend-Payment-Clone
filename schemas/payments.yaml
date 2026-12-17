@@ -102,6 +102,42 @@ paths:
                 data:
                   provider: paymob
 
+  summary:
+    get:
+      tags:
+        - Payments
+      summary: Summarize the accepted payments
+      description: |
+        Totals of the accepted payments, overall and per provider. Amounts are grouped by currency because
+        different currencies cannot be added together. Failed and pending payments are not counted.
+      responses:
+        200:
+          description: The totals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentsSummary'
+              example:
+                transactions: 3
+                totals:
+                  - currency: EGP
+                    amount: 160.5
+                    transactions: 2
+                  - currency: USD
+                    amount: 19.99
+                    transactions: 1
+                providers:
+                  - provider: paymob
+                    totals:
+                      - currency: EGP
+                        amount: 60.5
+                        transactions: 1
+                  - provider: stripe
+                    totals:
+                      - currency: USD
+                        amount: 19.99
+                        transactions: 1
+
   providers:
     get:
       tags:
@@ -109,7 +145,7 @@ paths:
       summary: List the payment providers
       responses:
         200:
-          description: The names accepted in the `provider` field
+          description: The providers accepted in the `provider` field and what each one needs
           content:
             application/json:
               schema:
@@ -210,10 +246,73 @@ components:
           description: The offending field and value, or the provider name
           additionalProperties: true
 
+    CurrencyTotal:
+      type: object
+      required:
+        - currency
+        - amount
+        - transactions
+      properties:
+        currency:
+          type: string
+          example: EGP
+        amount:
+          type: number
+          description: Sum in major units
+        transactions:
+          type: integer
+
+    PaymentsSummary:
+      type: object
+      required:
+        - transactions
+        - totals
+        - providers
+      properties:
+        transactions:
+          type: integer
+          description: Number of accepted payments
+        totals:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurrencyTotal'
+        providers:
+          type: array
+          items:
+            type: object
+            required:
+              - provider
+              - totals
+            properties:
+              provider:
+                type: string
+              totals:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CurrencyTotal'
+
     ProvidersResponse:
       type: object
       properties:
         providers:
           type: array
           items:
-            type: string
+            type: object
+            required:
+              - name
+              - requiresCard
+              - supportedCurrencies
+            properties:
+              name:
+                type: string
+                example: paymob
+              requiresCard:
+                type: boolean
+                description: Whether the request must include the `card` object
+              supportedCurrencies:
+                type: array
+                nullable: true
+                description: The accepted currencies, or null when any currency is accepted
+                items:
+                  type: string
+                example: [EGP]

@@ -15,6 +15,10 @@ class AppConfig:
     def wiremock_port(self):
         return '8080'
 
+    @property
+    def database_url(self):
+        return os.environ.get('DATABASE_URL') or 'sqlite:///db.sqlite3'
+
 
 class PaymentsConfig:
     @property
