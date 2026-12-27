@@ -93,8 +93,27 @@
         <pre id="result-body" hidden></pre>
       </div>
     </section>
+
+    <section class="files" aria-labelledby="files-title">
+      <h2 id="files-title">Upload and preview a file</h2>
+      <form id="file-form">
+        <div class="file-row">
+          <div class="field">
+            <label for="file">File</label>
+            <input id="file" name="file" type="file" accept=".png,.jpg,.jpeg,.pdf,.xlsx" aria-describedby="file-hint" required>
+          </div>
+          <button type="submit" id="upload-button">Upload</button>
+        </div>
+        <p class="hint" id="file-hint">PNG, JPEG, PDF or Excel (.xlsx), up to 10 MB.</p>
+      </form>
+      <div class="result">
+        <p id="file-status" role="status"></p>
+        <div class="file-preview" id="file-preview"></div>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="/static/payment.js"></script>
+  <script type="module" src="/static/files.js"></script>
 </body>
 </html>

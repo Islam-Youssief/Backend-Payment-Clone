@@ -1,3 +1,5 @@
+import { byId, create } from './dom.js';
+
 const PROVIDERS_URL = '/api/payments/providers';
 const SUMMARY_URL = '/api/payments/summary';
 const PAYMENTS_URL = '/api/payments';
@@ -10,9 +12,6 @@ const PROVIDER_LABELS = {
   meeza: 'Meeza',
   paymob: 'Paymob',
 };
-
-const byId = (id) => document.getElementById(id);
-const create = (tag, properties) => Object.assign(document.createElement(tag), properties);
 
 const form = byId('payment-form');
 const providerOptions = byId('provider-options');
