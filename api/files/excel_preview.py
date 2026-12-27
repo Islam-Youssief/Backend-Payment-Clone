@@ -1,5 +1,6 @@
 import contextlib
 import dataclasses
+import lzma
 import xml.etree.ElementTree as element_tree
 import zipfile
 import zlib
@@ -13,8 +14,8 @@ import api.core.exceptions as exceptions
 MAX_ROWS = 100
 MAX_COLUMNS = 30
 UNREADABLE_WORKBOOK_ERRORS = (
-    openpyxl_exceptions.InvalidFileException, zipfile.BadZipFile, zlib.error,
-    element_tree.ParseError, LookupError, TypeError, ValueError,
+    openpyxl_exceptions.InvalidFileException, zipfile.BadZipFile, zlib.error, lzma.LZMAError, element_tree.ParseError,
+    AttributeError, EOFError, LookupError, OSError, RuntimeError, TypeError, ValueError,
 )
 
 

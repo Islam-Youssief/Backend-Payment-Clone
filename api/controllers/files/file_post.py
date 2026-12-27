@@ -77,7 +77,7 @@ class _FilePostValidator:
         try:
             with zipfile.ZipFile(upload.stream) as archive:
                 entries = {entry.filename: entry.file_size for entry in archive.infolist()}
-        except zipfile.BadZipFile as error:
+        except (zipfile.BadZipFile, NotImplementedError, ValueError) as error:
             raise self._invalid_file(upload.filename, f'<{upload.filename}> is damaged') from error
         upload.stream.seek(0)
         if WORKBOOK_ENTRY not in entries:

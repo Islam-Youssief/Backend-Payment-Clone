@@ -65,7 +65,14 @@ class TestExcelPreview(unittest.TestCase):
         assert_that(preview.truncated).is_true()
 
     def test_a_damaged_workbook_is_unreadable(self):
-        for name, damage in (('not a zip', self._write_text), ('missing parts', self._write_empty_archive), ('entity bomb', self._write_entity_bomb)):
+        for name, damage in (
+            ('not a zip', self._write_text),
+            ('missing parts', self._write_empty_archive),
+            ('entity bomb', self._write_entity_bomb),
+            ('no worksheet', self._write_chart_sheet_only),
+            ('no workbook content type', self._write_without_workbook_type),
+            ('unknown compression', self._write_unknown_compression),
+        ):
             with self.subTest(name):
                 damage()
 
@@ -94,14 +101,41 @@ class TestExcelPreview(unittest.TestCase):
         with zipfile.ZipFile(self.path, 'w') as archive:
             archive.writestr('xl/workbook.xml', '')
 
+    def _write_chart_sheet_only(self):
+        workbook = openpyxl.Workbook()
+        workbook.create_chartsheet('Chart')
+        workbook.remove(workbook.worksheets[0])
+        workbook.save(self.path)
+
+    def _write_without_workbook_type(self):
+        self._write_workbook([['Ali']])
+        self._write_entries({**self._read_entries(), '[Content_Types].xml': b'<Types/>'})
+
+    def _write_unknown_compression(self):
+        self._write_workbook([['Ali']])
+        unknown_method = 99
+        method_offset = 10
+        content = bytearray(self.path.read_bytes())
+        entry_start = content.find(b'PK\x01\x02')
+        while entry_start != -1:
+            content[entry_start + method_offset] = unknown_method
+            entry_start = content.find(b'PK\x01\x02', entry_start + 1)
+        self.path.write_bytes(content)
+
     def _write_entity_bomb(self):
         self._write_workbook([['MARK']])
-        with zipfile.ZipFile(self.path) as archive:
-            entries = {name: archive.read(name) for name in archive.namelist()}
+        entries = self._read_entries()
         nested = ''.join(f'<!ENTITY a{level} "{f"&a{level - 1};" * 10}">' for level in range(1, 10))
         doctype = f'<!DOCTYPE worksheet [<!ENTITY a0 "lol">{nested}]>'.encode()
         sheet = 'xl/worksheets/sheet1.xml'
         entries[sheet] = doctype + entries[sheet].replace(b'MARK', b'&a9;')
+        self._write_entries(entries)
+
+    def _read_entries(self):
+        with zipfile.ZipFile(self.path) as archive:
+            return {name: archive.read(name) for name in archive.namelist()}
+
+    def _write_entries(self, entries):
         with zipfile.ZipFile(self.path, 'w') as archive:
             for name, content in entries.items():
                 archive.writestr(name, content)

@@ -95,6 +95,18 @@ class TestFilePostValidator(unittest.TestCase):
     def test_a_damaged_workbook_is_rejected(self):
         self._assert_rejected('report.xlsx', file_types.XLSX.signature + b'rest', 'is damaged')
 
+    def test_a_zip_version_that_cannot_be_read_is_rejected(self):
+        content = bytearray(self._get_dummy_workbook())
+        version_offset = 6
+        content[content.find(b'PK\x01\x02') + version_offset] = 99
+
+        self._assert_rejected('report.xlsx', bytes(content), 'is damaged')
+
+    def test_a_zip_with_an_undecodable_entry_name_is_rejected(self):
+        content = self._get_dummy_zip({'é': b'text'}).replace('é'.encode(), b'\xff\xff')
+
+        self._assert_rejected('report.xlsx', content, 'is damaged')
+
     def test_another_kind_of_zip_is_not_a_workbook(self):
         self._assert_rejected('report.xlsx', self._get_dummy_zip({'word/document.xml': b'text'}), 'is not an Excel workbook')
 
