@@ -5,6 +5,7 @@ import unittest
 import zipfile
 
 import openpyxl
+import openpyxl.styles as styles
 from assertpy import assert_that
 
 import api.core.exceptions as exceptions
@@ -36,8 +37,14 @@ class TestExcelPreview(unittest.TestCase):
 
         preview = self._build()
 
-        assert_that([cell for row in preview.rows for cell in row]).is_empty()
+        assert_that(preview.rows).is_empty()
         assert_that(preview.truncated).is_false()
+
+    def test_blank_rows_are_kept_between_values_and_dropped_at_the_end(self):
+        self._write_workbook([['Ali'], [None], ['Mona'], [None]])
+        self._format_blank_cell('A6')
+
+        assert_that(self._build().rows).is_equal_to([['Ali'], [''], ['Mona']])
 
     def test_a_sheet_at_the_limits_is_shown_whole(self):
         self._write_workbook(self._get_dummy_rows(excel_preview.MAX_ROWS, excel_preview.MAX_COLUMNS))
@@ -92,6 +99,11 @@ class TestExcelPreview(unittest.TestCase):
         other_sheet = workbook.create_sheet('Other')
         for row in other_sheet_rows:
             other_sheet.append(row)
+        workbook.save(self.path)
+
+    def _format_blank_cell(self, cell):
+        workbook = openpyxl.load_workbook(self.path)
+        workbook.active[cell].font = styles.Font(bold=True)
         workbook.save(self.path)
 
     def _write_text(self):

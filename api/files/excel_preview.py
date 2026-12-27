@@ -38,7 +38,8 @@ class ExcelPreview:
         used_width = self._used_width(rows)
         width = min(used_width, MAX_COLUMNS)
         truncated = len(rows) > MAX_ROWS or used_width > MAX_COLUMNS
-        return SheetPreview(title, [self._to_text(row[:width]) for row in rows[:MAX_ROWS]], truncated)
+        shown_rows = self._without_trailing_blanks(rows[:MAX_ROWS])
+        return SheetPreview(title, [self._to_text(row[:width]) for row in shown_rows], truncated)
 
     def _read_first_sheet(self) -> tuple[str, list[tuple]]:
         with contextlib.closing(openpyxl.load_workbook(self._path, read_only=True, data_only=True)) as workbook:
@@ -48,6 +49,10 @@ class ExcelPreview:
 
     def _used_width(self, rows) -> int:
         return max((column for row in rows for column, value in enumerate(row, start=1) if value is not None), default=0)
+
+    def _without_trailing_blanks(self, rows) -> list[tuple]:
+        used_height = max((number for number, row in enumerate(rows, start=1) if any(value is not None for value in row)), default=0)
+        return rows[:used_height]
 
     def _to_text(self, row) -> list[str]:
         return ['' if value is None else str(value) for value in row]
