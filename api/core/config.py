@@ -1,4 +1,8 @@
 import os
+import pathlib
+
+
+PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 class AppConfig:
@@ -18,6 +22,10 @@ class AppConfig:
     @property
     def database_url(self):
         return os.environ.get('DATABASE_URL') or 'sqlite:///db.sqlite3'
+
+    @property
+    def uploads_dir(self):
+        return os.environ.get('UPLOADS_DIR') or PROJECT_ROOT / 'storage' / 'uploads'
 
 
 class PaymentsConfig:

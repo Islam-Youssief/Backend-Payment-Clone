@@ -269,3 +269,33 @@ class ProviderUnavailableError(SerializableError):
 
     def _add_data(self, serialized):
         serialized.update(provider=self.provider)
+
+
+class FileTooLargeError(SerializableError):
+    """
+    Exception raised when an uploaded file is larger than the allowed size.
+
+    :param int max_bytes: The largest upload allowed, in bytes.
+    """
+
+    def __init__(self, max_bytes, message=None):
+        super().__init__(message or f"File is larger than <{max_bytes}> bytes")
+        self.max_bytes = max_bytes
+
+    def _add_data(self, serialized):
+        serialized.update(max_bytes=self.max_bytes)
+
+
+class UnreadableFileError(SerializableError):
+    """
+    Exception raised when a stored file is damaged and cannot be opened.
+
+    :param str file_id: Id of the file that cannot be read.
+    """
+
+    def __init__(self, file_id, message=None):
+        super().__init__(message or f"File <{file_id}> is damaged and cannot be read")
+        self.file_id = file_id
+
+    def _add_data(self, serialized):
+        serialized.update(file_id=self.file_id)
