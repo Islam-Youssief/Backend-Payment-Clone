@@ -17,3 +17,9 @@ paths:
     $ref: 'schemas/payments.yaml#/paths/providers'
   /api/payments/summary:
     $ref: 'schemas/payments.yaml#/paths/summary'
+  /api/files:
+    $ref: 'schemas/files.yaml#/paths/upload'
+  /api/files/{fileId}/content:
+    $ref: 'schemas/files.yaml#/paths/content'
+  /api/files/{fileId}/preview:
+    $ref: 'schemas/files.yaml#/paths/preview'

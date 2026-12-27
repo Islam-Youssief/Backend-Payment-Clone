@@ -1,0 +1,134 @@
+paths:
+  upload:
+    post:
+      tags:
+        - Files
+      summary: Upload a file
+      description: |
+        Stores one PNG, JPEG, PDF or Excel (`.xlsx`) file. The whole request can be at most 10 MB.
+        The extension and the content must match.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        201:
+          description: The file was stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoredFile'
+        400:
+          description: The file is missing, damaged, not supported, or does not match its extension
+          content:
+            application/json:
+              schema:
+                $ref: 'payments.yaml#/components/schemas/ErrorResponse'
+        413:
+          description: The request is larger than 10 MB
+          content:
+            application/json:
+              schema:
+                $ref: 'payments.yaml#/components/schemas/ErrorResponse'
+  content:
+    parameters:
+      - $ref: '#/components/parameters/FileId'
+    get:
+      tags:
+        - Files
+      summary: Get the original file
+      responses:
+        200:
+          description: The file, with its own content type
+          content:
+            image/png: {}
+            image/jpeg: {}
+            application/pdf: {}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
+        404:
+          description: The file does not exist
+          content:
+            application/json:
+              schema:
+                $ref: 'payments.yaml#/components/schemas/ErrorResponse'
+  preview:
+    parameters:
+      - $ref: '#/components/parameters/FileId'
+    get:
+      tags:
+        - Files
+      summary: Get the first rows of an Excel file
+      description: |
+        The first 100 rows and 30 columns of the first sheet, with every cell as text.
+        A formula shows the result saved in the file, or an empty cell when none was saved.
+      responses:
+        200:
+          description: The rows of the first sheet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SheetPreview'
+        400:
+          description: The file is not an Excel file
+          content:
+            application/json:
+              schema:
+                $ref: 'payments.yaml#/components/schemas/ErrorResponse'
+        404:
+          description: The file does not exist
+          content:
+            application/json:
+              schema:
+                $ref: 'payments.yaml#/components/schemas/ErrorResponse'
+        422:
+          description: The Excel file is damaged and cannot be read
+          content:
+            application/json:
+              schema:
+                $ref: 'payments.yaml#/components/schemas/ErrorResponse'
+
+components:
+  parameters:
+    FileId:
+      name: fileId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    StoredFile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: report.xlsx
+        kind:
+          type: string
+          enum: [image, pdf, excel]
+    SheetPreview:
+      type: object
+      properties:
+        sheet:
+          type: string
+          example: Machines
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+          example: [[Machine, CPU %], [Ubuntu, '59.9']]
+        truncated:
+          type: boolean
+          description: Whether rows or columns were left out
