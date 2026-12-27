@@ -12,7 +12,7 @@ import api.files.storage as storage
 
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-MAX_UNZIPPED_BYTES = 100 * 1024 * 1024
+MAX_UNZIPPED_BYTES = 50 * 1024 * 1024
 WORKBOOK_ENTRY = 'xl/workbook.xml'
 FILE_FIELD = 'file'
 
