@@ -1,0 +1,43 @@
+{
+    "request": {
+        "urlPath": "/sl73izp6.api.sandbox.checkout.com/payments",
+        "method": "POST",
+        "headers": {
+            "Authorization": {
+                "equalTo": "Bearer sk_test_123456"
+            }
+        },
+        "bodyPatterns": [
+            {
+                "matchesJsonPath": "$[?(@.cardNumber == '1111111111111111')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cvv == '123')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.amount == 1000)]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardHolder == 'John Doe Johnson')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardExpiryMonth == '12')]"
+            },
+            {
+                "matchesJsonPath": "$[?(@.cardExpiryYear == '20')]"
+            }
+        ]
+    },
+    "response": {
+        "status": 400,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "jsonBody": {
+            "status": "bad_request",
+            "amount": 1000,
+            "currency": "USD",
+            "message": "Payment failed: Card expired"
+        }
+    }
+}
